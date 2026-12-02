@@ -1,0 +1,26 @@
+:root{
+  --ink:#1F2340; --cream:#FBF4E8; --wood:#E3B97C; --white:#fff;
+  --orange:#FF8A3D; --pink:#FF4F9A; --purple:#7C4DFF; --blue:#2F7BFF; --teal:#1BA8A0; --yellow:#FFD23F;
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--ink);text-decoration:none}
+a:hover{color:#5B3FD6}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:900}
+h2{font-size:clamp(26px,4vw,36px)}
+p{margin:0}
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+.section{padding:clamp(32px,6vw,64px) 0}
+.rb{background:linear-gradient(90deg,#2F7BFF,#7C4DFF,#FF4F9A,#FF8A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 26px;border-radius:999px;border:2px solid var(--ink);font-weight:800;background:var(--white);cursor:pointer;font-family:inherit;font-size:16px}
+.btn:hover{color:var(--ink);transform:translateY(-1px)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{color:#fff}
+.btn-yellow{background:var(--yellow)}
+.card{background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;gap:18px}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}

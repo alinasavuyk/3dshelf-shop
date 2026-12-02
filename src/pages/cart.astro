@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Кошик | 3DShelf.shop">
+  <section class="container section">
+    <h1>Кошик</h1>
+    <div id="cart-root" class="root" aria-live="polite">Завантаження…</div>
+  </section>
+</Layout>
+<style>
+  h1{font-size:clamp(32px,5vw,46px);margin-bottom:20px}
+  .root{display:flex;flex-direction:column;gap:14px}
+  :global(.row-item){display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
+  :global(.row-item .t){font-weight:800}
+  :global(.row-item .meta){font-size:14px}
+  :global(.qtybox){display:inline-flex;align-items:center;gap:8px}
+  :global(.qtybox button){width:44px;height:44px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-size:20px;font-weight:800;cursor:pointer}
+  :global(.rm){background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;min-height:44px}
+  :global(.total){font-size:24px;font-weight:900}
+</style>
+<script>
+  import { getCart, saveCart, loadProducts } from '../scripts/cart';
+  const root = document.getElementById('cart-root')!;
+
+  function el(tag: string, cls?: string, text?: string) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  async function render() {
+    const products = await loadProducts().catch(() => ({}) as Record<string, any>);
+    let items = getCart().filter((i) => products[i.id]);
+    root.replaceChildren();
+    if (!items.length) {
+      root.append(el('p', '', 'Кошик порожній.'));
+      const a = el('a', 'btn btn-dark', 'До каталогу');
+      (a as HTMLAnchorElement).href = '/catalog';
+      a.style.alignSelf = 'flex-start';
+      root.append(a);
+      return;
+    }
+    let total = 0;
+    items.forEach((it, idx) => {
+      const p = products[it.id];
+      total += p.price * it.qty;
+      const card = el('div', 'card row-item');
+      const left = el('div');
+      left.append(el('div', 't', p.title));
+      left.append(el('div', 'meta', `${it.color ? it.color + ' · ' : ''}${p.price} грн`));
+      const right = el('div', 'qtybox');
+      const minus = el('button', '', '−'); minus.setAttribute('aria-label', 'Менше');
+      const q = el('span', '', String(it.qty));
+      const plus = el('button', '', '+'); plus.setAttribute('aria-label', 'Більше');
+      const rm = el('button', 'rm', 'Видалити');
+      minus.onclick = () => { const c = getCart(); c[idx].qty = Math.max(1, c[idx].qty - 1); saveCart(c); render(); };
+      plus.onclick = () => { const c = getCart(); c[idx].qty = Math.min(20, c[idx].qty + 1); saveCart(c); render(); };
+      rm.onclick = () => { const c = getCart(); c.splice(idx, 1); saveCart(c); render(); };
+      right.append(minus, q, plus, rm);
+      card.append(left, right);
+      root.append(card);
+    });
+    root.append(el('div', 'total', `Разом: ${total} грн`));
+    root.append(el('p', 'meta', 'Доставку Новою поштою оплачує отримувач за тарифами перевізника.'));
+    const go = el('a', 'btn btn-dark', 'Оформити замовлення');
+    (go as HTMLAnchorElement).href = '/checkout';
+    go.style.alignSelf = 'flex-start';
+    root.append(go);
+  }
+  render();
+</script>

@@ -1,0 +1,57 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import AddToCart from '../../components/AddToCart.astro';
+import { SITE, categoryBySlug } from '../../data/site';
+
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  return products.map((p) => ({ params: { id: p.id }, props: { product: p } }));
+}
+const { product } = Astro.props;
+const d = product.data;
+const cat = categoryBySlug(d.category);
+const text = encodeURIComponent(`Добрий день! Маю питання про: ${d.title} (${product.id})`);
+const orderUrl = `https://t.me/${SITE.telegram}?text=${text}`;
+---
+<Layout title={`${d.title} | 3DShelf.shop`} description={d.description}>
+  <section class="container section">
+    <a class="back" href="/catalog">← До каталогу</a>
+    <div class="layout">
+      <div class="gallery" style={`background:${cat?.bg ?? '#eee'}`}>
+        {d.images.length
+          ? d.images.map((img) => <img src={`/images/products/${img}`} alt={d.title} />)
+          : <span>[ФОТО]</span>}
+      </div>
+      <div class="info">
+        <span class="pill">{cat?.name}</span>
+        <h1>{d.title}</h1>
+        <p class="price">{d.price} грн</p>
+        <p>{d.description}</p>
+        <dl>
+          {d.size && <><dt>Розмір</dt><dd>{d.size}</dd></>}
+          {d.material && <><dt>Матеріал</dt><dd>{d.material}</dd></>}
+          {d.colors.length > 0 && <><dt>Кольори</dt><dd>{d.colors.join(', ')}</dd></>}
+          <dt>Наявність</dt><dd>{d.inStock ? 'Є в наявності' : 'Друкуємо під замовлення'}</dd>
+        </dl>
+        <AddToCart id={product.id} colors={d.colors} />
+        <a class="ask" href={orderUrl} target="_blank" rel="noopener noreferrer">Запитати про товар у Telegram</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+<style>
+  .back{font-weight:700;display:inline-block;margin-bottom:18px}
+  .layout{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,44px);align-items:start}
+  .gallery{border:2px solid var(--ink);border-radius:var(--radius);min-height:320px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:12px;font-weight:700}
+  .gallery img{width:100%;border-radius:12px}
+  .info{display:flex;flex-direction:column;gap:14px}
+  .pill{align-self:flex-start;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px}
+  h1{font-size:clamp(30px,5vw,44px)}
+  .price{font-size:28px;font-weight:900}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
+  dt{font-weight:800}
+  dd{margin:0}
+  .ask{font-weight:700;text-decoration:underline}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+</style>

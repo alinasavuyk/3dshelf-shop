@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getCollection } from 'astro:content';
+import { CATEGORIES } from '../../data/site';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { category: c.slug }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const all = await getCollection('products');
+const products = all.filter((p) => p.data.category === cat.slug);
+---
+<Layout title={`${cat.name} | 3DShelf.shop`}>
+  <section class="container section">
+    <h1>{cat.name}</h1>
+    <nav class="chips" aria-label="Категорії">
+      <a class="chip" href="/catalog">Усе</a>
+      {CATEGORIES.map((c) => <a class={`chip ${c.slug === cat.slug ? 'active' : ''}`} href={`/catalog/${c.slug}`}>{c.name}</a>)}
+    </nav>
+    {products.length === 0
+      ? <p>У цій категорії поки порожньо, скоро додамо.</p>
+      : <div class="grid grid-4">{products.map((p) => <ProductCard product={p} />)}</div>}
+  </section>
+</Layout>
+<style>
+  h1{font-size:clamp(32px,5vw,46px)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 26px}
+  .chip{padding:8px 18px;border:2px solid var(--ink);border-radius:999px;font-weight:800;background:#fff}
+  .chip.active{background:var(--ink);color:#fff}
+</style>

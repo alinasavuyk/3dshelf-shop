@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getCollection } from 'astro:content';
+import { CATEGORIES } from '../../data/site';
+const products = await getCollection('products');
+---
+<Layout title="Каталог | 3DShelf.shop">
+  <section class="container section">
+    <h1>Каталог</h1>
+    <nav class="chips" aria-label="Категорії">
+      <a class="chip active" href="/catalog">Усе</a>
+      {CATEGORIES.map((c) => <a class="chip" href={`/catalog/${c.slug}`}>{c.name}</a>)}
+    </nav>
+    <div class="grid grid-4">
+      {products.map((p) => <ProductCard product={p} />)}
+    </div>
+  </section>
+</Layout>
+<style>
+  h1{font-size:clamp(32px,5vw,46px)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 26px}
+  .chip{padding:8px 18px;border:2px solid var(--ink);border-radius:999px;font-weight:800;background:#fff}
+  .chip.active{background:var(--ink);color:#fff}
+</style>

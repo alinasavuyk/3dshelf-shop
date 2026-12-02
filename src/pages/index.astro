@@ -1,11 +1,99 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getCollection } from 'astro:content';
+import { CATEGORIES, SITE } from '../data/site';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const all = await getCollection('products');
+const featured = all.filter((p) => p.data.featured);
+const popular = (featured.length ? featured : all).slice(0, 4);
+const categories = CATEGORIES;
+const steps = [
+  { t: '1. Оберіть виріб', d: 'Із каталогу або завантажте свою модель.' },
+  { t: '2. Підтвердимо деталі', d: "Зв'яжемося, уточнимо колір, ціну й термін." },
+  { t: '3. Друк і доставка', d: 'Надрукуємо та відправимо вам.' },
+];
 ---
-
 <Layout>
-	<Welcome />
+  <section class="container hero">
+    <div class="hero-text">
+      <span class="pill">Друк на 3D-принтері, Україна</span>
+      <h1><span class="rb">Яскравий</span> декор, іграшки та органайзери</h1>
+      <p class="lead">Готові вироби з нашого каталогу або друк за вашою моделлю. Кожна річ шар за шаром.</p>
+      <div class="actions">
+        <a class="btn btn-dark" href="/catalog">Дивитись каталог</a>
+        <a class="btn" href="#custom">Свій друк</a>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="/images/hero.jpg" alt="Вироби 3DShelf.shop на столі біля 3D-принтера" width="1196" height="896" />
+    </div>
+  </section>
+
+  <section id="catalog" class="container section">
+    <h2>Категорії</h2>
+    <div class="grid grid-4 mt">
+      {categories.map((c) => (
+        <a class="card" href={`/catalog/${c.slug}`} style={`background:${c.bg}`}>
+          <strong class="card-title">{c.name}</strong>
+          <span>{c.text}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <h2>Популярне</h2>
+    <a class="all" href="/catalog">Увесь каталог →</a>
+    <div class="grid grid-4 mt">
+      {popular.map((p) => <ProductCard product={p} />)}
+    </div>
+  </section>
+
+  <section id="custom" class="container section">
+    <div class="custom">
+      <div class="custom-text">
+        <h2>Є своя 3D-модель?</h2>
+        <p>Напишіть нам у Telegram і надішліть файл STL або 3MF. Ми підкажемо матеріал і колір, назвемо ціну та терміни й надрукуємо.</p>
+      </div>
+      <a class="btn btn-yellow" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
+    </div>
+  </section>
+
+  <section id="how" class="container section">
+    <h2>Як замовити</h2>
+    <div class="grid grid-3 mt">
+      {steps.map((s) => (
+        <div class="card"><strong class="card-title">{s.t}</strong><span>{s.d}</span></div>
+      ))}
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .mt{margin-top:22px}
+  .all{font-weight:800;display:inline-block;margin-top:8px}
+  .hero{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,5vw,48px);align-items:center;padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(20px,4vw,40px)}
+  .hero-text{display:flex;flex-direction:column;gap:20px}
+  .pill{align-self:flex-start;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:800;font-size:15px}
+  h1{font-size:clamp(36px,6vw,58px)}
+  .lead{font-size:clamp(17px,2vw,20px);max-width:480px}
+  .actions{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-photo{position:relative;padding:0 14px 14px 0}
+  .hero-photo::before{content:"";position:absolute;inset:14px 0 0 14px;background:var(--orange);border-radius:28px}
+  .hero-photo img{position:relative;width:100%;border-radius:28px;border:3px solid var(--ink)}
+  .card-title{font-size:22px;font-weight:800}
+  .ph{height:150px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .custom{background:var(--ink);color:#fff;border-radius:28px;padding:clamp(24px,5vw,44px);display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+  .custom-text{display:flex;flex-direction:column;gap:14px}
+  .custom-text p{font-size:18px}
+  .form{background:#fff;color:var(--ink);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:10px}
+  .form label{font-weight:700}
+  .form input[type=text]{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;font:inherit}
+  .form input[type=file]{min-height:44px}
+  .form .btn[disabled]{opacity:.6;cursor:not-allowed}
+  @media (max-width:900px){
+    .hero,.custom{grid-template-columns:1fr}
+    .hero-photo{order:-1}
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+import CartLink from './CartLink.astro';
+const links = [
+  { href: '/catalog', label: 'Каталог' },
+  { href: '/#custom', label: 'Свій друк' },
+  { href: '/#how', label: 'Як замовити' },
+  { href: '/#contacts', label: 'Контакти' },
+];
+---
+<header class="site-header">
+  <div class="container bar">
+    <a href="/" class="brand">
+      <img src="/images/badge.png" alt="Дракончик, логотип 3DShelf.shop" width="92" height="52" />
+      <span class="rb">3D Полиця </span>
+    </a>
+    <nav class="nav-desktop" aria-label="Головне меню">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <CartLink />
+    <a class="btn btn-yellow cta" href="/#custom">Замовити друк</a>
+    <details class="nav-mobile">
+      <summary aria-label="Меню">Меню</summary>
+      <nav aria-label="Мобільне меню">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        <a class="btn btn-yellow" href="/#custom">Замовити друк</a>
+      </nav>
+    </details>
+  </div>
+</header>
+<style>
+  .site-header{background:#fff;border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:20}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:10px;padding-bottom:10px}
+  .brand{display:flex;align-items:center;gap:12px;font-size:clamp(20px,3.4vw,28px);font-weight:900}
+  .brand img{width:76px;height:auto;border-radius:50%}
+  .nav-desktop{display:flex;gap:26px;font-weight:700}
+  .nav-mobile{display:none;position:relative}
+  .nav-mobile summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 18px;border:2px solid var(--ink);border-radius:999px;font-weight:800}
+  .nav-mobile summary::-webkit-details-marker{display:none}
+  .nav-mobile nav{position:absolute;right:0;top:54px;width:min(80vw,280px);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .nav-mobile nav a{padding:10px 8px;font-weight:700}
+  .nav-mobile nav .btn{margin-top:6px}
+  @media (max-width:860px){
+    .nav-desktop,.cta{display:none}
+    .nav-mobile{display:block}
+  }
+</style>
