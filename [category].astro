@@ -1,0 +1,22 @@
+---
+import { categoryBySlug, imgSrc } from '../data/site';
+const { product } = Astro.props;
+const d = product.data;
+const cat = categoryBySlug(d.category);
+const img = d.images[0];
+---
+<article class="card product">
+  <a class="media" href={`/product/${product.id}`} style={`background:${cat?.bg ?? '#eee'}`}>
+    {img ? <img src={imgSrc(img)} alt={d.title} loading="lazy" /> : <span>[ФОТО]</span>}
+  </a>
+  <a class="name" href={`/product/${product.id}`}>{d.title}</a>
+  <span class="price">{d.price} грн{!d.inStock && ' · немає в наявності'}</span>
+  <a class="btn" href={`/product/${product.id}`}>Детальніше</a>
+</article>
+<style>
+  .product{gap:10px}
+  .media{display:flex;align-items:center;justify-content:center;height:170px;border-radius:14px;overflow:hidden;font-weight:700}
+  .media img{width:100%;height:100%;object-fit:cover}
+  .name{font-weight:800;font-size:18px}
+  .price{font-weight:700}
+</style>

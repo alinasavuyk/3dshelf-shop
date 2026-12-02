@@ -1,0 +1,37 @@
+---
+const { id, colors = [] } = Astro.props;
+---
+<div class="atc" data-id={id}>
+  {colors.length > 1 && (
+    <label>Колір
+      <select class="atc-color">{colors.map((c: string) => <option value={c}>{c}</option>)}</select>
+    </label>
+  )}
+  {colors.length === 1 && <input type="hidden" class="atc-color" value={colors[0]} />}
+  <label>Кількість
+    <input class="atc-qty" type="number" min="1" max="20" value="1" inputmode="numeric" />
+  </label>
+  <button class="btn btn-dark atc-btn" type="button">Додати в кошик</button>
+  <p class="atc-msg" role="status" aria-live="polite"></p>
+</div>
+<style>
+  .atc{display:flex;flex-direction:column;gap:10px}
+  .atc label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+  .atc select,.atc input[type=number]{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;font:inherit;max-width:240px;background:#fff}
+  .atc .btn{align-self:flex-start}
+  .atc-msg{min-height:1.4em;font-weight:700}
+</style>
+<script>
+  import { addToCart } from '../scripts/cart';
+  document.querySelectorAll<HTMLElement>('.atc').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('.atc-btn')!;
+    const msg = root.querySelector<HTMLElement>('.atc-msg')!;
+    btn.addEventListener('click', () => {
+      const qtyEl = root.querySelector<HTMLInputElement>('.atc-qty')!;
+      const colorEl = root.querySelector<HTMLInputElement | HTMLSelectElement>('.atc-color');
+      const qty = Math.max(1, Math.min(20, parseInt(qtyEl.value, 10) || 1));
+      addToCart(root.dataset.id!, qty, colorEl?.value || undefined);
+      msg.innerHTML = 'Додано в кошик. <a href="/cart"><u>Перейти до кошика</u></a>';
+    });
+  });
+</script>

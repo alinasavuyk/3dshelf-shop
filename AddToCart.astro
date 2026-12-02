@@ -1,0 +1,41 @@
+backend:
+  name: git-gateway
+  branch: main
+
+# Для перевірки адмінки на своєму комп'ютері (npx decap-server)
+local_backend: true
+
+locale: uk
+
+media_folder: public/images/products
+public_folder: /images/products
+
+collections:
+  - name: products
+    label: Товари
+    label_singular: товар
+    folder: src/content/products
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{sku}}"
+    summary: "{{title}} ({{price}} грн)"
+    fields:
+      - { label: "Код товару (латиницею, не змінюйте після створення)", name: sku, widget: string, pattern: ['^[a-z0-9-]+$', "Тільки малі латинські літери, цифри та дефіс, наприклад dragon-02"] }
+      - { label: "Назва", name: title, widget: string }
+      - label: "Категорія"
+        name: category
+        widget: select
+        options:
+          - { label: "Іграшки", value: toys }
+          - { label: "Органайзери", value: organizers }
+          - { label: "Декор", value: decor }
+          - { label: "Брелоки", value: keychains }
+      - { label: "Ціна, грн", name: price, widget: number, value_type: int, min: 0 }
+      - { label: "Короткий опис", name: description, widget: text }
+      - { label: "Розмір", name: size, widget: string, required: false }
+      - { label: "Матеріал", name: material, widget: string, required: false }
+      - { label: "Кольори", name: colors, widget: list, required: false, field: { label: "Колір", name: color, widget: string } }
+      - { label: "Фото", name: images, widget: list, required: false, field: { label: "Фото", name: image, widget: image } }
+      - { label: "Є в наявності", name: inStock, widget: boolean, default: true }
+      - { label: "Показувати на головній (Популярне)", name: featured, widget: boolean, default: false }

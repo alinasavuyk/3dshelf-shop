@@ -1,0 +1,97 @@
+// Приймає замовлення з сайту, перевіряє дані, рахує суму за каталогом і шле повідомлення в Telegram.
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+
+const clean = (v: unknown, max: number) =>
+  String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+function normalizePhone(raw: string): string | null {
+  const d = raw.replace(/\D/g, '');
+  let n = d;
+  if (d.length === 10 && d.startsWith('0')) n = '38' + d;
+  if (!/^380\d{9}$/.test(n)) return null;
+  return '+' + n;
+}
+
+export default async (req: Request) => {
+  if (req.method !== 'POST') return json({ error: 'Метод не підтримується' }, 405);
+
+  const origin = new URL(req.url).origin;
+  const reqOrigin = req.headers.get('origin');
+  if (reqOrigin && reqOrigin !== origin) return json({ error: 'Заборонено' }, 403);
+
+  const text = await req.text();
+  if (text.length > 10_000) return json({ error: 'Занадто великий запит' }, 413);
+  let body: any;
+  try { body = JSON.parse(text); } catch { return json({ error: 'Некоректні дані' }, 400); }
+
+  // Пастка для ботів: людина це поле не бачить і не заповнює
+  if (body.website) return json({ ok: true, orderId: 'OK' });
+
+  const c = body.customer ?? {};
+  const lastName = clean(c.lastName, 60);
+  const firstName = clean(c.firstName, 60);
+  const middleName = clean(c.middleName, 60);
+  const phone = normalizePhone(String(c.phone ?? ''));
+  const city = clean(c.city, 150);
+  const warehouse = clean(c.warehouse, 200);
+  const comment = clean(c.comment, 500);
+  const payment = c.payment === 'prepay' ? 'Передоплата (уточнити)' : 'Накладений платіж';
+
+  if (lastName.length < 2 || firstName.length < 2) return json({ error: 'Вкажіть прізвище та ім\'я' }, 400);
+  if (!phone) return json({ error: 'Вкажіть телефон у форматі +380XXXXXXXXX' }, 400);
+  if (city.length < 2 || warehouse.length < 1) return json({ error: 'Вкажіть місто та відділення' }, 400);
+  if (body.consent !== true) return json({ error: 'Потрібна згода на обробку даних' }, 400);
+
+  const rawItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
+  if (!rawItems.length) return json({ error: 'Кошик порожній' }, 400);
+
+  // Ціни беремо з каталогу на сервері, а не від клієнта
+  let catalog: Record<string, { title: string; price: number }> = {};
+  try {
+    const list: { id: string; title: string; price: number }[] = await (await fetch(`${origin}/products.json`)).json();
+    catalog = Object.fromEntries(list.map((p) => [p.id, p]));
+  } catch {
+    return json({ error: 'Тимчасова помилка, спробуйте пізніше' }, 502);
+  }
+
+  let total = 0;
+  const lines: string[] = [];
+  for (const it of rawItems) {
+    const p = catalog[String(it?.id)];
+    const qty = Number(it?.qty);
+    if (!p || !Number.isInteger(qty) || qty < 1 || qty > 20) return json({ error: 'Некоректний товар у кошику' }, 400);
+    const color = clean(it?.color, 40);
+    total += p.price * qty;
+    lines.push(`• ${p.title}${color ? ` (${color})` : ''} × ${qty} = ${p.price * qty} грн`);
+  }
+
+  const orderId = `${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const message = [
+    `Нове замовлення ${orderId}`,
+    '',
+    ...lines,
+    `Разом: ${total} грн (без доставки)`,
+    `Оплата: ${payment}`,
+    '',
+    `Отримувач: ${lastName} ${firstName} ${middleName}`.trim(),
+    `Телефон: ${phone}`,
+    `Нова пошта: ${city}, ${warehouse}`,
+    comment ? `Коментар: ${comment}` : '',
+  ].join('\n');
+
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return json({ error: 'Сервер не налаштований' }, 500);
+
+  const tg = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text: message }),
+  });
+  if (!tg.ok) return json({ error: 'Не вдалося відправити замовлення, напишіть нам у Telegram' }, 502);
+
+  return json({ ok: true, orderId });
+};
+
+export const config = { path: '/api/order' };
