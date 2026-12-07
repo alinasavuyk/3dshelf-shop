@@ -8,7 +8,18 @@ local_backend: true
 
 locale: uk
 
-# Куди зберігаються фото з адмінки і за якою адресою вони відкриваються на сайті
+# Фото завантажуються в Cloudinary (там їх можна обрізати), у товар зберігається повна адреса фото.
+# cloud_name і api_key не секретні (https://decapcms.org/docs/cloudinary/).
+# API Secret сюди НІКОЛИ не вписувати.
+media_library:
+  name: cloudinary
+  config:
+    cloud_name: te4ac0kn
+    api_key: '229441972538319'
+  output_filename_only: false
+  use_transformations: true
+
+# Decap вимагає ці поля, навіть коли фото в Cloudinary; старі фото лежать тут
 media_folder: public/images/products
 public_folder: /images/products
 
@@ -53,7 +64,7 @@ collections:
         name: images
         widget: list
         required: false
-        hint: 'До ~1000px завширшки, стиснені. Перше фото показується в каталозі.'
+        hint: 'Можна прямо з телефона, сайт сам стисне фото. Обрізати можна в Cloudinary перед вставкою. Перше фото показується в каталозі (квадратом).'
         field: { label: Фото, name: image, widget: image }
       - { label: Є в наявності, name: inStock, widget: boolean, default: true }
       - { label: Показувати на головній, name: featured, widget: boolean, default: false }

@@ -12,8 +12,44 @@ export const CATEGORIES = [
   { slug: 'keychains', name: 'Брелоки', text: 'З іменем, логотипом, на подарунок', bg: '#FFD9E8' },
 ] as const;
 
-// Адреса фото товару: з адмінки приходить повний шлях (/images/products/x.jpg),
-// у старих товарах може бути лише назва файлу (x.jpg)
-export const imgSrc = (img: string) => (img.startsWith('/') ? img : `/images/products/${img}`);
+// Фото з Cloudinary: адреса виду https://res.cloudinary.com/<cloud>/image/upload/[обробки/]v123/назва.jpg.
+// Після обробок, які зробила власниця в Cloudinary (наприклад, ручна обрізка c_crop),
+// додаємо свою: розмір, формат (f_auto: WebP/AVIF) і якість (q_auto).
+const TRANSFORM = /^[a-z]{1,3}_[^/]*$/;
+function cloudinarySrc(url: string, w?: number, h?: number) {
+  const [base, rest] = url.split('/image/upload/');
+  const parts = rest.split('/');
+  let i = 0;
+  while (i < parts.length - 1 && TRANSFORM.test(parts[i]) && !/^v\d+$/.test(parts[i])) i++;
+  const ours = ['f_auto', 'q_auto', w && `w_${w}`, h && `h_${h}`, w && h ? 'c_fill,g_auto' : w && 'c_limit']
+    .filter(Boolean)
+    .join(',');
+  parts.splice(i, 0, ours);
+  return `${base}/image/upload/${parts.join('/')}`;
+}
 
-export const categoryBySlug =(slug: string) => CATEGORIES.find((c) => c.slug === slug);
+// Адреса фото товару. Варіанти:
+// - з Cloudinary (повна адреса https://res.cloudinary.com/...): стискає Cloudinary;
+// - з сайту: повний шлях (/images/products/x.jpg) або лише назва файлу (x.jpg) у старих товарах,
+//   їх зменшує й стискає Netlify Image CDN (https://docs.netlify.com/build/image-cdn/overview/).
+// w, h задають розмір; якщо є обидва, фото обрізається під цю форму.
+// У `npm run dev` Netlify CDN немає, тому там для фото з сайту показуємо оригінал.
+export function imgSrc(img: string, w?: number, h?: number) {
+  if (img.startsWith('https://res.cloudinary.com/') && img.includes('/image/upload/')) return cloudinarySrc(img, w, h);
+  const path = img.startsWith('/') ? img : `/images/products/${img}`;
+  if (import.meta.env.DEV || !w) return path;
+  const params = new URLSearchParams({ url: path, w: String(w) });
+  if (h) {
+    params.set('h', String(h));
+    params.set('fit', 'cover');
+  }
+  return `/.netlify/images?${params}`;
+}
+
+// Набір розмірів для srcset: браузер сам обере потрібний (телефон менший, комп'ютер більший)
+export const imgSrcset = (img: string, widths: number[]) =>
+  import.meta.env.DEV && !img.startsWith('https://')
+    ? undefined
+    : widths.map((w) => `${imgSrc(img, w)} ${w}w`).join(', ');
+
+export const categoryBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
