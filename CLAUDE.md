@@ -30,7 +30,7 @@ public/images/      hero.jpg, badge.png, products/
 netlify.toml
 ```
 
-Категорії (slug): `toys`, `organizers`, `decor`, `keychains`, `clickers`, `other`. Показуються всі, навіть порожні. Їх список дублюється в трьох місцях: `src/data/site.ts`, `src/content.config.ts` (enum) і `public/admin/config.yml`. Змінюючи категорії, оновлюй усі три.
+Категорії (slug): `toys`, `organizers`, `decor`, `keychains`, `clickers`, `other`. Показуються всі, навіть порожні. Товар має одну головну категорію (`category`) і може мати додаткові (`extraCategories`), де він теж показується. Їх список дублюється в трьох місцях: `src/data/site.ts`, `src/content.config.ts` (enum) і `public/admin/config.yml`. Змінюючи категорії, оновлюй усі три.
 
 ## Команди
 

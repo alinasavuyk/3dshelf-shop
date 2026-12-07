@@ -116,17 +116,22 @@
         '<div class="pw">' +
         '<img class="pw-thumb" alt="" hidden />' +
         '<div class="pw-side">' +
+        '<div class="pw-btns">' +
         '<label class="pw-pick"><input type="file" accept="image/*" hidden /><span></span></label>' +
+        // capture: телефон одразу відкриває камеру (на комп'ютері кнопка схована)
+        '<label class="pw-pick pw-cam"><input type="file" accept="image/*" capture="environment" hidden /><span>📸 Сфотографувати</span></label>' +
+        '</div>' +
         '<div class="pw-status" role="status"></div>' +
         '</div></div>';
       this.thumbEl = root.querySelector('.pw-thumb');
       this.pickText = root.querySelector('.pw-pick span');
       this.status = root.querySelector('.pw-status');
-      var input = root.querySelector('input');
-      input.addEventListener('change', function () {
-        var file = input.files && input.files[0];
-        input.value = '';
-        if (file) self.handle(file);
+      root.querySelectorAll('input[type=file]').forEach(function (input) {
+        input.addEventListener('change', function () {
+          var file = input.files && input.files[0];
+          input.value = '';
+          if (file) self.handle(file);
+        });
       });
       this.show();
     },
@@ -135,7 +140,7 @@
       var v = this.props.value || '';
       this.thumbEl.hidden = !v;
       if (v) this.thumbEl.src = thumb(v);
-      this.pickText.textContent = v ? 'Замінити фото' : '📷 Обрати фото';
+      this.pickText.textContent = v ? '🖼 Замінити з галереї' : '🖼 Обрати з галереї';
     },
     handle: async function (file) {
       var self = this;

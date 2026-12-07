@@ -10,7 +10,8 @@ export function getStaticPaths() {
 }
 const { cat } = Astro.props;
 const all = await getCollection('products');
-const products = all.filter((p) => p.data.category === cat.slug);
+// товари, у яких це головна або додаткова категорія
+const products = all.filter((p) => p.data.category === cat.slug || p.data.extraCategories.includes(cat.slug));
 ---
 <Layout title={`${cat.name} | 3D Полиця`}>
   <section class="container section">

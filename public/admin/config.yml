@@ -34,17 +34,25 @@ collections:
         hint: 'Наприклад: dragon-02. Тільки малі латинські літери, цифри й дефіс.'
         pattern: ['^[a-z0-9-]+$', 'Тільки малі латинські літери, цифри й дефіс']
       - { label: Назва, name: title, widget: string }
-      - label: Категорія
+      - label: Категорія (головна)
         name: category
         widget: select
-        # Список категорій також є в src/data/site.ts і src/content.config.ts
-        options:
+        # Список категорій також є в src/data/site.ts і src/content.config.ts.
+        # &categories дає йому ім'я, і поле нижче бере той самий список (*categories).
+        options: &categories
           - { label: Іграшки, value: toys }
           - { label: Органайзери, value: organizers }
           - { label: Декор, value: decor }
           - { label: Брелоки, value: keychains }
           - { label: Клікери, value: clickers }
           - { label: Інше, value: other }
+      - label: Також показувати в категоріях
+        name: extraCategories
+        widget: select
+        multiple: true
+        required: false
+        hint: 'Необов''язково. Наприклад, клікер у формі брелока: головна «Клікери», тут «Брелоки».'
+        options: *categories
       - { label: Ціна (грн), name: price, widget: number, value_type: int, min: 0 }
       - { label: Опис, name: description, widget: text }
       - { label: Розмір, name: size, widget: string, required: false }
@@ -59,7 +67,7 @@ collections:
         name: images
         widget: list
         required: false
-        hint: "Кожне фото окремо: «Додати фото», потім «Обрати фото». Відкриється рамка: рухайте фото пальцем і масштабуйте двома пальцями, потім «Готово». Порядок змінюється перетягуванням. Перше фото головне, друге показується в каталозі при наведенні."
+        hint: "Кожне фото окремо: «Додати фото», потім «Обрати з галереї» або «Сфотографувати» (на телефоні). Відкриється рамка: рухайте фото пальцем і масштабуйте двома пальцями, потім «Готово». Порядок змінюється перетягуванням. Перше фото головне, друге показується в каталозі при наведенні."
         field: { label: Фото, name: image, widget: photo }
       - { label: Є в наявності, name: inStock, widget: boolean, default: true }
       - { label: Показувати на головній, name: featured, widget: boolean, default: false }
