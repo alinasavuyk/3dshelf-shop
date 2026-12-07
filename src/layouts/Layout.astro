@@ -15,6 +15,10 @@ const { title = '3DShelf.shop', description = 'Яскравий декор, іг
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+    <!-- Посилання з листів Netlify Identity (запрошення, скидання пароля) відкривають головну: переносимо на /admin/ -->
+    <script is:inline>
+      if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) location.replace('/admin/' + location.hash);
+    </script>
   </head>
   <body>
     <div class="rainbow-bar" aria-hidden="true"></div>

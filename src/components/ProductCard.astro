@@ -1,5 +1,5 @@
 ---
-import { categoryBySlug } from '../data/site';
+import { categoryBySlug, imgSrc } from '../data/site';
 const { product } = Astro.props;
 const d = product.data;
 const cat = categoryBySlug(d.category);
@@ -7,7 +7,7 @@ const img = d.images[0];
 ---
 <article class="card product">
   <a class="media" href={`/product/${product.id}`} style={`background:${cat?.bg ?? '#eee'}`}>
-    {img ? <img src={`/images/products/${img}`} alt={d.title} loading="lazy" /> : <span>[ФОТО]</span>}
+    {img ? <img src={imgSrc(img)} alt={d.title} loading="lazy" /> : <span>[ФОТО]</span>}
   </a>
   <a class="name" href={`/product/${product.id}`}>{d.title}</a>
   <span class="price">{d.price} грн{!d.inStock && ' · немає в наявності'}</span>

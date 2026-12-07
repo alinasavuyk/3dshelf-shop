@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import AddToCart from '../../components/AddToCart.astro';
-import { SITE, categoryBySlug } from '../../data/site';
+import { SITE, categoryBySlug, imgSrc } from '../../data/site';
 
 export async function getStaticPaths() {
   const products = await getCollection('products');
@@ -20,7 +20,7 @@ const orderUrl = `https://t.me/${SITE.telegram}?text=${text}`;
     <div class="layout">
       <div class="gallery" style={`background:${cat?.bg ?? '#eee'}`}>
         {d.images.length
-          ? d.images.map((img) => <img src={`/images/products/${img}`} alt={d.title} />)
+          ? d.images.map((img) => <img src={imgSrc(img)} alt={d.title} />)
           : <span>[ФОТО]</span>}
       </div>
       <div class="info">

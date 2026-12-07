@@ -12,4 +12,8 @@ export const CATEGORIES = [
   { slug: 'keychains', name: 'Брелоки', text: 'З іменем, логотипом, на подарунок', bg: '#FFD9E8' },
 ] as const;
 
-export const categoryBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
+// Адреса фото товару: з адмінки приходить повний шлях (/images/products/x.jpg),
+// у старих товарах може бути лише назва файлу (x.jpg)
+export const imgSrc = (img: string) => (img.startsWith('/') ? img : `/images/products/${img}`);
+
+export const categoryBySlug =(slug: string) => CATEGORIES.find((c) => c.slug === slug);

@@ -1,0 +1,59 @@
+# Налаштування адмінки Decap CMS (https://decapcms.org/docs/)
+backend:
+  name: git-gateway
+  branch: main
+
+# Для перевірки адмінки на своєму комп'ютері (npx decap-server); на сайті не впливає
+local_backend: true
+
+locale: uk
+
+# Куди зберігаються фото з адмінки і за якою адресою вони відкриваються на сайті
+media_folder: public/images/products
+public_folder: /images/products
+
+collections:
+  - name: products
+    label: Товари
+    label_singular: Товар
+    folder: src/content/products
+    extension: md
+    format: frontmatter
+    create: true
+    # Ім'я файлу й адреса сторінки товару беруться з коду товару (sku)
+    slug: '{{sku}}'
+    identifier_field: title
+    summary: '{{title}} · {{price}} грн'
+    fields:
+      - label: Код товару (латиницею, після створення не змінювати)
+        name: sku
+        widget: string
+        hint: 'Наприклад: dragon-02. Тільки малі латинські літери, цифри й дефіс.'
+        pattern: ['^[a-z0-9-]+$', 'Тільки малі латинські літери, цифри й дефіс']
+      - { label: Назва, name: title, widget: string }
+      - label: Категорія
+        name: category
+        widget: select
+        # Список категорій також є в src/data/site.ts і src/content.config.ts
+        options:
+          - { label: Іграшки, value: toys }
+          - { label: Органайзери, value: organizers }
+          - { label: Декор, value: decor }
+          - { label: Брелоки, value: keychains }
+      - { label: Ціна (грн), name: price, widget: number, value_type: int, min: 0 }
+      - { label: Опис, name: description, widget: text }
+      - { label: Розмір, name: size, widget: string, required: false }
+      - { label: Матеріал, name: material, widget: string, required: false, default: PLA }
+      - label: Кольори
+        name: colors
+        widget: list
+        required: false
+        hint: 'Через кому: синій, червоний'
+      - label: Фото
+        name: images
+        widget: list
+        required: false
+        hint: 'До ~1000px завширшки, стиснені. Перше фото показується в каталозі.'
+        field: { label: Фото, name: image, widget: image }
+      - { label: Є в наявності, name: inStock, widget: boolean, default: true }
+      - { label: Показувати на головній, name: featured, widget: boolean, default: false }

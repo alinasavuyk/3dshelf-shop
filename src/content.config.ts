@@ -4,6 +4,7 @@ import { glob } from 'astro/loaders';
 const products = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/products' }),
   schema: z.object({
+    sku: z.string().optional(),
     title: z.string(),
     category: z.enum(['toys', 'organizers', 'decor', 'keychains']),
     price: z.number(),
