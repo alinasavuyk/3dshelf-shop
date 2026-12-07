@@ -1,9 +1,20 @@
-<a class="cartlink" href="/cart" aria-label="Кошик">
-  Кошик <span class="cart-count" data-count="0">0</span>
+<a class="cartlink" href="/cart">
+  <svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+    <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="10" cy="20" r="1.6" fill="currentColor" />
+    <circle cx="17" cy="20" r="1.6" fill="currentColor" />
+  </svg>
+  <span class="label">Кошик</span>
+  <span class="cart-count" data-count="0" aria-label="товарів у кошику">0</span>
 </a>
 <style>
-  .cartlink{display:inline-flex;align-items:center;gap:6px;font-weight:800;min-height:44px}
-  .cart-count{background:var(--ink);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
+  .cartlink{position:relative;display:inline-flex;align-items:center;gap:6px;font-weight:800;min-height:44px;min-width:44px;justify-content:center}
+  .cart-count{background:var(--ink);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;padding:0 6px}
+  /* Телефон: лише іконка з цифрою в кутку */
+  @media (max-width:599px){
+    .label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .cart-count{position:absolute;top:2px;right:-2px;min-width:20px;height:20px;font-size:11px;border:2px solid #fff}
+  }
 </style>
 <script>
   import { cartCount } from '../scripts/cart';

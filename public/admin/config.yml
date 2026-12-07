@@ -8,16 +8,8 @@ local_backend: true
 
 locale: uk
 
-# Фото завантажуються в Cloudinary (там їх можна обрізати), у товар зберігається повна адреса фото.
-# cloud_name і api_key не секретні (https://decapcms.org/docs/cloudinary/).
-# API Secret сюди НІКОЛИ не вписувати.
-media_library:
-  name: cloudinary
-  config:
-    cloud_name: te4ac0kn
-    api_key: '229441972538319'
-  output_filename_only: false
-  use_transformations: true
+# Фото: власне поле «photo» (public/admin/photo-widget.js): обрізка 3:4, стискання на телефоні,
+# завантаження в Cloudinary (cloud te4ac0kn, upload preset shop_products). API Secret НІКОЛИ не вписувати.
 
 # Decap вимагає ці поля, навіть коли фото в Cloudinary; старі фото лежать тут
 media_folder: public/images/products
@@ -51,6 +43,8 @@ collections:
           - { label: Органайзери, value: organizers }
           - { label: Декор, value: decor }
           - { label: Брелоки, value: keychains }
+          - { label: Клікери, value: clickers }
+          - { label: Інше, value: other }
       - { label: Ціна (грн), name: price, widget: number, value_type: int, min: 0 }
       - { label: Опис, name: description, widget: text }
       - { label: Розмір, name: size, widget: string, required: false }
@@ -61,10 +55,11 @@ collections:
         required: false
         hint: 'Через кому: синій, червоний'
       - label: Фото
+        label_singular: фото
         name: images
         widget: list
         required: false
-        hint: 'Можна прямо з телефона, сайт сам стисне фото. Обрізати можна в Cloudinary перед вставкою. Перше фото показується в каталозі (квадратом).'
-        field: { label: Фото, name: image, widget: image }
+        hint: "Кожне фото окремо: «Додати фото», потім «Обрати фото». Відкриється рамка: рухайте фото пальцем і масштабуйте двома пальцями, потім «Готово». Порядок змінюється перетягуванням. Перше фото головне, друге показується в каталозі при наведенні."
+        field: { label: Фото, name: image, widget: photo }
       - { label: Є в наявності, name: inStock, widget: boolean, default: true }
       - { label: Показувати на головній, name: featured, widget: boolean, default: false }

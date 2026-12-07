@@ -1,6 +1,12 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Автопублікацію вимкнено, щоб не витрачати кредити Netlify (15 за публікацію).
+  # Push і збереження в адмінці сайт не оновлюють. Сайт оновлюється:
+  #  - кнопкою «Опублікувати сайт» в адмінці (Build hook, його ignore не скасовує);
+  #  - commit, у повідомленні якого є [deploy].
+  # exit 1 означає «збирати», exit 0 означає «пропустити».
+  ignore = 'git log -1 --pretty=%B | grep -qF "[deploy]" && exit 1 || exit 0'
 
 [functions]
   directory = "netlify/functions"

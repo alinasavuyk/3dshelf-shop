@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 ---
-<Layout title="Оформлення замовлення | 3DShelf.shop">
+<Layout title="Оформлення замовлення | 3D Полиця">
   <section class="container section">
     <h1>Оформлення замовлення</h1>
     <div class="wrap">
@@ -13,31 +13,37 @@ import Layout from '../layouts/Layout.astro';
         <div class="field">
           <label for="city">Місто (Нова пошта)</label>
           <div class="combo">
-            <input name="city" id="city" required maxlength="150" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cities" placeholder="Почніть вводити назву й оберіть зі списку" />
+            <input name="city" id="city" required maxlength="150" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cities" placeholder="Почніть вводити назву" />
             <ul id="cities" class="opts" role="listbox" hidden></ul>
           </div>
         </div>
         <div class="field">
           <label for="wh">Відділення або поштомат</label>
           <div class="combo">
-            <input name="warehouse" id="wh" required maxlength="200" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="whs" placeholder="Спершу оберіть місто, потім відділення" />
+            <input name="warehouse" id="wh" required maxlength="200" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="whs" placeholder="Спершу оберіть місто" />
             <ul id="whs" class="opts" role="listbox" hidden></ul>
           </div>
-          <small>Якщо списку немає, впишіть номер відділення вручну.</small>
+          <small>Оберіть зі списку. Якщо списку немає, впишіть номер відділення вручну.</small>
         </div>
-        <label>Оплата
-          <select name="payment">
-            <option value="cod">Накладений платіж (оплата при отриманні)</option>
-            <option value="prepay">Передоплата (напишемо вам для уточнення)</option>
+        <div class="field">
+          <label for="payment">Оплата</label>
+          <select name="payment" id="payment">
+            <option value="cod">При отриманні</option>
+            <option value="prepay">Передоплата</option>
           </select>
-        </label>
+          <small>При отриманні: накладений платіж на Новій пошті. Передоплата: ми напишемо вам із реквізитами.</small>
+        </div>
         <label>Коментар до замовлення<textarea name="comment" rows="3" maxlength="500"></textarea></label>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <label class="check"><input type="checkbox" name="consent" required /> Погоджуюсь на обробку моїх даних для виконання замовлення (<a href="/privacy">докладніше</a>)</label>
+        <label class="check"><input type="checkbox" name="consent" required /><span>Погоджуюсь на обробку моїх даних для виконання замовлення (<a href="/privacy" target="_blank"><u>докладніше</u></a>)</span></label>
         <button class="btn btn-dark" type="submit" id="submit">Оформити замовлення</button>
         <p id="status" role="status" aria-live="polite"></p>
       </form>
       <aside class="card" id="summary" aria-label="Ваше замовлення">Завантаження…</aside>
+    </div>
+    <div class="card empty" id="empty" hidden>
+      <p>Кошик порожній. Оберіть щось у каталозі, а потім повертайтеся сюди.</p>
+      <a class="btn btn-dark" href="/catalog">До каталогу</a>
     </div>
   </section>
 </Layout>
@@ -48,7 +54,10 @@ import Layout from '../layouts/Layout.astro';
   .form label{display:flex;flex-direction:column;gap:4px;font-weight:700}
   .form input,.form select,.form textarea{min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;font:inherit;background:#fff;width:100%}
   .form .check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:600}
-  .form .check input{width:24px;min-height:24px;margin-top:2px}
+  .form .check input{flex:none;width:24px;min-height:24px;margin-top:2px}
+  .form small{font-weight:500;opacity:.75}
+  .wrap[hidden],.empty[hidden]{display:none}
+  .empty{max-width:560px;gap:16px;align-items:flex-start}
   .field{display:flex;flex-direction:column;gap:4px}
   .field label{font-weight:700}
   .combo{position:relative}
@@ -58,7 +67,8 @@ import Layout from '../layouts/Layout.astro';
   .opts li:hover,.opts li[aria-selected=true]{background:#FFE3CF}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   #status{font-weight:700;min-height:1.4em}
-  @media (max-width:860px){.wrap{grid-template-columns:1fr}}
+  @media (max-width:899px){.wrap{grid-template-columns:1fr}}
+  @media (max-width:599px){#submit{width:100%}}
 </style>
 <script>
   import { getCart, saveCart, loadProducts } from '../scripts/cart';
@@ -75,11 +85,15 @@ import Layout from '../layouts/Layout.astro';
   // Підсумок замовлення
   (async () => {
     const products = await loadProducts().catch(() => ({}) as Record<string, any>);
-    const items = getCart().filter((i) => products[i.id]);
+    const all = getCart();
+    const items = all.filter((i) => products[i.id]);
+    // товари, яких уже немає в каталозі, прибираємо, інакше сервер відхилить замовлення
+    if (Object.keys(products).length && items.length !== all.length) saveCart(items);
     summary.replaceChildren();
     if (!items.length) {
-      summary.textContent = 'Кошик порожній.';
       submit.disabled = true;
+      document.querySelector<HTMLElement>('.wrap')!.hidden = true;
+      document.getElementById('empty')!.hidden = false;
       return;
     }
     let total = 0;

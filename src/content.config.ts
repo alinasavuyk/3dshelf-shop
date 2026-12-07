@@ -6,7 +6,7 @@ const products = defineCollection({
   schema: z.object({
     sku: z.string().optional(),
     title: z.string(),
-    category: z.enum(['toys', 'organizers', 'decor', 'keychains']),
+    category: z.enum(['toys', 'organizers', 'decor', 'keychains', 'clickers', 'other']),
     price: z.number(),
     description: z.string(),
     size: z.string().optional(),

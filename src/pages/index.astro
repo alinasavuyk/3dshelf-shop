@@ -2,14 +2,14 @@
 import Layout from '../layouts/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { getCollection } from 'astro:content';
-import { CATEGORIES, SITE } from '../data/site';
+import { CATEGORIES, SITE, imgSrc, imgSrcset } from '../data/site';
 
 const all = await getCollection('products');
 const featured = all.filter((p) => p.data.featured);
 const popular = (featured.length ? featured : all).slice(0, 4);
 const categories = CATEGORIES;
 const steps = [
-  { t: '1. Оберіть виріб', d: 'Із каталогу або завантажте свою модель.' },
+  { t: '1. Оберіть виріб', d: 'Із каталогу або надішліть свою модель у Telegram.' },
   { t: '2. Підтвердимо деталі', d: "Зв'яжемося, уточнимо колір, ціну й термін." },
   { t: '3. Друк і доставка', d: 'Надрукуємо та відправимо вам.' },
 ];
@@ -26,26 +26,35 @@ const steps = [
       </div>
     </div>
     <div class="hero-photo">
-      <img src="/images/hero.jpg" alt="Вироби 3DShelf.shop на столі біля 3D-принтера" width="1196" height="896" />
+      <!-- Головне фото: стискає Netlify Image CDN, телефон отримує меншу версію -->
+      <img
+        src={imgSrc('/images/hero.jpg', 1196)}
+        srcset={imgSrcset('/images/hero.jpg', [480, 800, 1196])}
+        sizes="(max-width: 899px) 100vw, 55vw"
+        alt="Вироби 3D Полиці на столі біля 3D-принтера"
+        width="1196"
+        height="896"
+        fetchpriority="high"
+      />
     </div>
   </section>
 
-  <section id="catalog" class="container section">
+  {categories.length > 0 && <section id="catalog" class="container section">
     <h2>Категорії</h2>
-    <div class="grid grid-4 mt">
+    <div class="cats mt">
       {categories.map((c) => (
-        <a class="card" href={`/catalog/${c.slug}`} style={`background:${c.bg}`}>
+        <a class="card cat-card" href={`/catalog/${c.slug}`} style={`background:${c.bg}`}>
           <strong class="card-title">{c.name}</strong>
           <span>{c.text}</span>
         </a>
       ))}
     </div>
-  </section>
+  </section>}
 
   <section class="container section">
     <h2>Популярне</h2>
     <a class="all" href="/catalog">Увесь каталог →</a>
-    <div class="grid grid-4 mt">
+    <div class="products mt">
       {popular.map((p) => <ProductCard product={p} />)}
     </div>
   </section>
@@ -92,8 +101,15 @@ const steps = [
   .form input[type=text]{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;font:inherit}
   .form input[type=file]{min-height:44px}
   .form .btn[disabled]{opacity:.6;cursor:not-allowed}
-  @media (max-width:900px){
+  @media (max-width:899px){
     .hero,.custom{grid-template-columns:1fr}
     .hero-photo{order:-1}
+  }
+  /* Телефон: плитки категорій 2×2, компактніші */
+  @media (max-width:599px){
+    .cat-card{padding:14px;gap:6px}
+    .cat-card .card-title{font-size:18px}
+    .cat-card span{font-size:14px;line-height:1.35}
+    .custom .btn,.actions .btn{width:100%}
   }
 </style>

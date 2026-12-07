@@ -13,7 +13,8 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:900}
 h2{font-size:clamp(26px,4vw,36px)}
 p{margin:0}
 .container{max-width:1200px;margin:0 auto;padding:0 20px}
-.section{padding:clamp(32px,6vw,64px) 0}
+/* лише верх і низ: бокові відступи дає .container */
+.section{padding-top:clamp(32px,6vw,64px);padding-bottom:clamp(32px,6vw,64px)}
 .rb{background:linear-gradient(90deg,#2F7BFF,#7C4DFF,#FF4F9A,#FF8A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 26px;border-radius:999px;border:2px solid var(--ink);font-weight:800;background:var(--white);cursor:pointer;font-family:inherit;font-size:16px}
 .btn:hover{color:var(--ink);transform:translateY(-1px)}
@@ -24,3 +25,25 @@ p{margin:0}
 .grid{display:grid;gap:18px}
 .grid-4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+/* Сітка товарів: телефон 2 в ряд, планшет 3, комп'ютер 4 */
+.products{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:600px){.products{gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ===== Межі адаптивності, однакові для всього сайту =====
+   до 599px: телефон; 600–899px: планшет; від 900px: ноутбук і комп'ютер; від 1200px: великий екран.
+   Виняток: повне меню в шапці лише від 1024px (на вужчому екрані воно не вміщається). */
+
+/* Текст лише для читачів екрана (кнопка-іконка з підписом) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Плитки категорій: телефон і планшет 2×2, комп'ютер 4 в ряд */
+.cats{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:900px){.cats{gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Кнопка на всю ширину на телефоні */
+@media (max-width:599px){.btn-wide-m{width:100%}}
+
+/* Підвал завжди внизу екрана, навіть на коротких сторінках */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body > main{flex:1}

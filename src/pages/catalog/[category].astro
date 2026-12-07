@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import CategoryFilter from '../../components/CategoryFilter.astro';
 import { getCollection } from 'astro:content';
 import { CATEGORIES } from '../../data/site';
 
@@ -11,21 +12,18 @@ const { cat } = Astro.props;
 const all = await getCollection('products');
 const products = all.filter((p) => p.data.category === cat.slug);
 ---
-<Layout title={`${cat.name} | 3DShelf.shop`}>
+<Layout title={`${cat.name} | 3D Полиця`}>
   <section class="container section">
-    <h1>{cat.name}</h1>
-    <nav class="chips" aria-label="Категорії">
-      <a class="chip" href="/catalog">Усе</a>
-      {CATEGORIES.map((c) => <a class={`chip ${c.slug === cat.slug ? 'active' : ''}`} href={`/catalog/${c.slug}`}>{c.name}</a>)}
-    </nav>
+    <div class="head">
+      <h1>{cat.name}</h1>
+    </div>
+    <CategoryFilter active={cat.slug} />
     {products.length === 0
-      ? <p>У цій категорії поки порожньо, скоро додамо.</p>
-      : <div class="grid grid-4">{products.map((p) => <ProductCard product={p} />)}</div>}
+      ? <p>У цій категорії поки порожньо, скоро додамо. <a href="/catalog"><u>Подивитись увесь каталог</u></a></p>
+      : <div class="products">{products.map((p) => <ProductCard product={p} showCategory={false} />)}</div>}
   </section>
 </Layout>
 <style>
-  h1{font-size:clamp(32px,5vw,46px)}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 26px}
-  .chip{padding:8px 18px;border:2px solid var(--ink);border-radius:999px;font-weight:800;background:#fff}
-  .chip.active{background:var(--ink);color:#fff}
+  .head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+  h1{font-size:clamp(28px,5vw,46px)}
 </style>

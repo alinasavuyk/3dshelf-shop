@@ -1,37 +1,77 @@
 ---
+// Блок «Додати в кошик»: вибір кольору (кнопками), кількість (− 1 +) і кнопка.
 const { id, colors = [] } = Astro.props;
 ---
-<div class="atc" data-id={id}>
+<div class="atc" data-id={id} data-single-color={colors.length === 1 ? colors[0] : undefined}>
   {colors.length > 1 && (
-    <label>Колір
-      <select class="atc-color">{colors.map((c: string) => <option value={c}>{c}</option>)}</select>
-    </label>
+    <fieldset class="colors">
+      <legend>Колір</legend>
+      <div class="color-opts">
+        {colors.map((c: string, i: number) => (
+          <label class="color-opt">
+            <input type="radio" name={`color-${id}`} value={c} checked={i === 0} />
+            <span>{c}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )}
-  {colors.length === 1 && <input type="hidden" class="atc-color" value={colors[0]} />}
-  <label>Кількість
-    <input class="atc-qty" type="number" min="1" max="20" value="1" inputmode="numeric" />
-  </label>
-  <button class="btn btn-dark atc-btn" type="button">Додати в кошик</button>
+  <div class="buy-row">
+    <div class="qty" role="group" aria-label="Кількість">
+      <button type="button" class="q-btn" data-step="-1" aria-label="Менше">−</button>
+      <input class="atc-qty" type="number" min="1" max="20" value="1" inputmode="numeric" aria-label="Кількість" />
+      <button type="button" class="q-btn" data-step="1" aria-label="Більше">+</button>
+    </div>
+    <button class="btn btn-dark atc-btn" type="button">Додати в кошик</button>
+  </div>
   <p class="atc-msg" role="status" aria-live="polite"></p>
 </div>
 <style>
-  .atc{display:flex;flex-direction:column;gap:10px}
-  .atc label{display:flex;flex-direction:column;gap:4px;font-weight:700}
-  .atc select,.atc input[type=number]{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;font:inherit;max-width:240px;background:#fff}
-  .atc .btn{align-self:flex-start}
+  .atc{display:flex;flex-direction:column;gap:12px}
+  .colors{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .colors legend{font-weight:800;padding:0;margin-bottom:8px}
+  .color-opts{display:flex;flex-wrap:wrap;gap:8px}
+  .color-opt input{position:absolute;opacity:0;pointer-events:none}
+  .color-opt span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:700;cursor:pointer}
+  .color-opt input:checked + span{background:var(--ink);color:#fff}
+  .color-opt input:focus-visible + span{outline:3px solid var(--purple);outline-offset:2px}
+
+  .buy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .qty{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:999px;background:#fff;height:50px}
+  .q-btn{width:46px;height:100%;border:0;background:none;font-size:22px;font-weight:800;cursor:pointer;color:var(--ink);font-family:inherit}
+  .q-btn:disabled{opacity:.3;cursor:default}
+  .atc-qty{width:40px;border:0;text-align:center;font:inherit;font-weight:800;font-size:18px;background:none;-moz-appearance:textfield;appearance:textfield}
+  .atc-qty::-webkit-inner-spin-button,.atc-qty::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .atc-btn{flex:1 1 200px;min-height:50px;max-width:340px}
   .atc-msg{min-height:1.4em;font-weight:700}
+  /* Телефон: кнопка розтягується на весь залишок рядка */
+  @media (max-width:599px){.atc-btn{max-width:none}}
 </style>
 <script>
   import { addToCart } from '../scripts/cart';
   document.querySelectorAll<HTMLElement>('.atc').forEach((root) => {
     const btn = root.querySelector<HTMLButtonElement>('.atc-btn')!;
     const msg = root.querySelector<HTMLElement>('.atc-msg')!;
+    const qtyEl = root.querySelector<HTMLInputElement>('.atc-qty')!;
+    const [minus, plus] = root.querySelectorAll<HTMLButtonElement>('.q-btn');
+
+    const clamp = (n: number) => Math.max(1, Math.min(20, Number.isFinite(n) ? Math.round(n) : 1));
+    const setQty = (n: number) => {
+      qtyEl.value = String(clamp(n));
+      minus.disabled = qtyEl.value === '1';
+      plus.disabled = qtyEl.value === '20';
+    };
+    root.querySelectorAll<HTMLButtonElement>('.q-btn').forEach((b) =>
+      b.addEventListener('click', () => setQty(Number(qtyEl.value) + Number(b.dataset.step))),
+    );
+    qtyEl.addEventListener('change', () => setQty(Number(qtyEl.value)));
+    setQty(1);
+
     btn.addEventListener('click', () => {
-      const qtyEl = root.querySelector<HTMLInputElement>('.atc-qty')!;
-      const colorEl = root.querySelector<HTMLInputElement | HTMLSelectElement>('.atc-color');
-      const qty = Math.max(1, Math.min(20, parseInt(qtyEl.value, 10) || 1));
-      addToCart(root.dataset.id!, qty, colorEl?.value || undefined);
+      const color = root.querySelector<HTMLInputElement>('input[type=radio]:checked')?.value ?? root.dataset.singleColor;
+      addToCart(root.dataset.id!, clamp(Number(qtyEl.value)), color || undefined);
       msg.innerHTML = 'Додано в кошик. <a href="/cart"><u>Перейти до кошика</u></a>';
+      root.dispatchEvent(new CustomEvent('atc:added', { bubbles: true }));
     });
   });
 </script>

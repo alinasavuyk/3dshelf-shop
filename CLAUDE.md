@@ -5,31 +5,32 @@
 ## Стек
 
 - Astro (статична збірка) + TypeScript. Звичайні `.astro` компоненти, без React, поки немає потреби.
-- Хостинг: Netlify (автопублікація при push у `main`). Домен `3dshelf.shop` (підключення ще в планах).
+- Хостинг: Netlify. Публікується НЕ кожен push: лише commit, у повідомленні якого є `[deploy]` (команда `ignore` у `netlify.toml`), або кнопка «🚀 Опублікувати сайт» в адмінці (функція `publish.ts` запускає Build hook з env `BUILD_HOOK_URL`, тільки для того, хто увійшов в Identity). Домен `3dshelf.shop` (підключення ще в планах).
+- Назва бренду в інтерфейсі: «3D Полиця» (шапка, підвал, заголовки вкладок); 3dshelf.shop лише адреса.
 - Каталог: Astro content collection `products`, товари це Markdown-файли в `src/content/products/`.
 - Адмінка товарів: Decap CMS (`public/admin/`), вхід через Netlify Identity + Git Gateway.
 - Замовлення: серверні функції Netlify (`netlify/functions/`), повідомлення йдуть власниці в Telegram.
 - Нова пошта: підказки міст і відділень через функцію `/api/np`.
-- Фото товарів: Cloudinary (cloud `te4ac0kn`), підключений як медіатека Decap; власниця завантажує й обрізає фото там. Сайт додає до адреси стискання (`f_auto,q_auto`, розмір). Фото з самого сайту стискає Netlify Image CDN (`/.netlify/images`).
+- Фото товарів: власне поле адмінки `photo` (`public/admin/photo-widget.js` + Cropper.js з CDN): власниця обирає фото, обрізає в рамці 3:4, браузер зменшує до 1200×1600 JPEG і вантажить у Cloudinary (cloud `te4ac0kn`, unsigned upload preset `shop_products`, папка `3dshelf/products`). У товар зберігається повна адреса Cloudinary. Сайт додає до адреси стискання (`f_auto,q_auto`, розмір). Старі фото з самого сайту стискає Netlify Image CDN (`/.netlify/images`).
 
 ## Структура
 
 ```
 src/
   pages/            index, catalog/, product/[id], cart, checkout, privacy, products.json.ts
-  components/       Header, Footer, CartLink, AddToCart, ProductCard
+  components/       Header, Footer, CartLink, AddToCart, ProductCard, CategoryFilter
   layouts/Layout.astro
   content/products/ товари (.md) + src/content.config.ts (схема)
-  data/site.ts      ніки Telegram/TikTok, список категорій, imgSrc()
+  data/site.ts      ніки Telegram/TikTok/Instagram, список категорій, imgSrc(), productsCount()
   scripts/cart.ts   кошик у localStorage (ключ 3dshelf-cart)
   styles/global.css
-netlify/functions/  order.ts (/api/order), np.ts (/api/np)
-public/admin/       index.html + config.yml (Decap CMS)
+netlify/functions/  order.ts (/api/order), np.ts (/api/np), publish.ts (кнопка публікації в адмінці)
+public/admin/       index.html + config.yml (Decap CMS), photo-widget.js (поле фото з обрізкою)
 public/images/      hero.jpg, badge.png, products/
 netlify.toml
 ```
 
-Категорії (slug): `toys`, `organizers`, `decor`, `keychains`. Їх список дублюється в трьох місцях: `src/data/site.ts`, `src/content.config.ts` (enum) і `public/admin/config.yml`. Змінюючи категорії, оновлюй усі три.
+Категорії (slug): `toys`, `organizers`, `decor`, `keychains`, `clickers`, `other`. Показуються всі, навіть порожні. Їх список дублюється в трьох місцях: `src/data/site.ts`, `src/content.config.ts` (enum) і `public/admin/config.yml`. Змінюючи категорії, оновлюй усі три.
 
 ## Команди
 
@@ -39,7 +40,8 @@ netlify.toml
 
 ## Секрети (ВАЖЛИВО)
 
-- Змінні середовища: `NOVAPOSHTA_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+- Змінні середовища: `NOVAPOSHTA_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `BUILD_HOOK_URL` (адреса Build hook, працює як пароль: не показувати в чаті й не вставляти в код).
+- Cloudinary API Secret ніде не потрібен і ніколи не вписується в код чи конфіг.
 - Локально вони в `.env` (він має бути в `.gitignore`), на Netlify в Site configuration, Environment variables.
 - Ніколи не читай, не показуй, не виводи в чат і не коміть значення з `.env`. Не вставляй ключі в код. Якщо ключ потрапив у чат чи в git, його треба перевипустити.
 - Перед кожним commit перевіряй `git status`: файлу `.env` там бути не повинно.
@@ -57,7 +59,7 @@ netlify.toml
 
 - Ціни, суми й будь-яку бізнес-логіку перевіряти на сервері, а не довіряти браузеру.
 - Не додавати облікові записи клієнтів, бази даних чи сторонні сервіси без окремого обговорення. План: рівень 1 (зараз) без бази; рівень 2: замовлення в MongoDB + кабінет власниці; рівень 3: профілі клієнтів.
-- Дизайн: кремовий фон, темно-синій `--ink`, веселкова палітра логотипа (змінні в `global.css`), адаптивність обов'язкова (комп'ютер, планшет, телефон; брейкпойнти ~900px і ~860px).
+- Дизайн: кремовий фон, темно-синій `--ink`, веселкова палітра логотипа (змінні в `global.css`), адаптивність обов'язкова (комп'ютер, планшет, телефон; брейкпойнти 600px і 900px, повне меню шапки від 1024px).
 - Тексти інтерфейсу українською.
 - Робити зміни невеликими кроками, після змін перевіряти `npm run build`.
 
@@ -69,7 +71,7 @@ netlify.toml
 - Адмінка Decap CMS працює (`/admin`): Identity (Invite only) і Git Gateway увімкнені, власниця входить.
 
 Треба зробити:
-1. Перевірити завантаження й обрізку фото через Cloudinary з телефона.
+1. Перевірити нове поле фото (обрізка 3:4) з телефона на справжньому сайті.
 2. Замінити три тестові товари (`dragon-01`, `pen-holder-01`, `castle-01`) на реальні, з фото (можна прямо з телефона, стискання автоматичне).
 3. У `src/data/site.ts` перевірити, що вписані справжні ніки Telegram і TikTok (колись там стояли заготовки `YOUR_...`).
 4. Підключити домен `3dshelf.shop`.
@@ -82,6 +84,8 @@ netlify.toml
 ## Відомі нюанси
 
 - Фото в товарі може бути: повна адреса Cloudinary (`https://res.cloudinary.com/…`), шлях `/images/products/…` або просто назва файлу (старі товари). Усі варіанти обробляє `imgSrc(img, w, h)` у `src/data/site.ts`.
-- Netlify (безкоштовний план) працює на кредитах: 300 на місяць, кожна публікація (push у `main`, Publish в адмінці) коштує 15. Коли кредити закінчуються, сайт зупиняється до наступного місяця. Не робити зайвих push, групувати зміни.
+- Netlify (безкоштовний план) працює на кредитах: 300 на місяць, кожна публікація коштує 15. Коли кредити закінчуються, сайт зупиняється до наступного місяця. Групувати зміни: `[deploy]` у commit лише тоді, коли треба опублікувати, і лише з дозволу власниці. Збереження в адмінці сайт не публікує, для цього кнопка «Опублікувати сайт».
+- `npm run dev` показує фото з сайту оригіналами (Netlify CDN працює лише на опублікованому сайті), тому локально вони вантажаться повільно.
+- Локально `/admin/` відкривається як `/admin/index.html`.
 - Поле `sku` (код товару латиницею) визначає ім'я файлу й адресу сторінки товару, після створення його не змінювати.
 - Файл `.env` змінюється тільки при перезапуску `netlify dev`.

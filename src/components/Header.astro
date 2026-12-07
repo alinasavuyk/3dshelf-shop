@@ -10,37 +10,81 @@ const links = [
 <header class="site-header">
   <div class="container bar">
     <a href="/" class="brand">
-      <img src="/images/badge.png" alt="Дракончик, логотип 3DShelf.shop" width="92" height="52" />
-      <span class="rb">3D Полиця </span>
+      <img src="/images/badge.png" alt="Дракончик, логотип 3D Полиці" width="92" height="52" />
+      <span class="rb">3D Полиця</span>
     </a>
     <nav class="nav-desktop" aria-label="Головне меню">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
-    <CartLink />
-    <a class="btn btn-yellow cta" href="/#custom">Замовити друк</a>
-    <details class="nav-mobile">
-      <summary aria-label="Меню">Меню</summary>
-      <nav aria-label="Мобільне меню">
-        {links.map((l) => <a href={l.href}>{l.label}</a>)}
-        <a class="btn btn-yellow" href="/#custom">Замовити друк</a>
-      </nav>
-    </details>
+    <div class="right">
+      <CartLink />
+      <a class="btn btn-yellow cta" href="/#custom">Замовити друк</a>
+      <details class="nav-mobile">
+        <summary><span class="burger" aria-hidden="true"></span><span class="sr-only">Меню</span></summary>
+        <nav aria-label="Мобільне меню">
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+          <a class="btn btn-yellow" href="/#custom">Замовити друк</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
 <style>
+  /* Телефон: компактна шапка ~60px; планшет: + кнопка «Замовити друк»; від 1024px: повне меню */
   .site-header{background:#fff;border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:20}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:10px;padding-bottom:10px}
-  .brand{display:flex;align-items:center;gap:12px;font-size:clamp(20px,3.4vw,28px);font-weight:900}
-  .brand img{width:76px;height:auto;border-radius:50%}
-  .nav-desktop{display:flex;gap:26px;font-weight:700}
-  .nav-mobile{display:none;position:relative}
-  .nav-mobile summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 18px;border:2px solid var(--ink);border-radius:999px;font-weight:800}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;min-width:0;white-space:nowrap}
+  .brand img{width:48px;height:auto;border-radius:50%;flex:none}
+  .nav-desktop{display:none;gap:clamp(16px,2vw,26px);font-weight:700}
+  .right{display:flex;align-items:center;gap:8px}
+  .cta{display:none}
+
+  .nav-mobile{position:relative}
+  .nav-mobile summary{list-style:none;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:50%}
   .nav-mobile summary::-webkit-details-marker{display:none}
-  .nav-mobile nav{position:absolute;right:0;top:54px;width:min(80vw,280px);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
-  .nav-mobile nav a{padding:10px 8px;font-weight:700}
-  .nav-mobile nav .btn{margin-top:6px}
-  @media (max-width:860px){
-    .nav-desktop,.cta{display:none}
-    .nav-mobile{display:block}
+  /* Значок ☰, що перетворюється на ✕, коли меню відкрите */
+  .burger,.burger::before,.burger::after{display:block;width:18px;height:2.5px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+  .burger{position:relative}
+  .burger::before,.burger::after{content:"";position:absolute;left:0}
+  .burger::before{top:-6px}
+  .burger::after{top:6px}
+  .nav-mobile[open] .burger{background:transparent}
+  .nav-mobile[open] .burger::before{transform:translateY(6px) rotate(45deg)}
+  .nav-mobile[open] .burger::after{transform:translateY(-6px) rotate(-45deg)}
+  .nav-mobile nav{position:absolute;right:0;top:calc(100% + 10px);width:min(86vw,300px);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 0 var(--ink)}
+  .nav-mobile nav a{padding:12px 10px;font-weight:700;border-radius:10px}
+  .nav-mobile nav a:hover{background:var(--cream)}
+  .nav-mobile nav .btn{margin-top:8px}
+
+  @media (min-width:600px){
+    .bar{gap:16px;padding-top:10px;padding-bottom:10px}
+    .brand{font-size:24px;gap:12px}
+    .brand img{width:64px}
+    .right{gap:12px}
+  }
+  @media (min-width:900px){
+    .cta{display:inline-flex}
+    .nav-mobile nav .btn{display:none}
+  }
+  @media (min-width:1024px){
+    .brand{font-size:28px}
+    .brand img{width:76px}
+    .nav-desktop{display:flex}
+    .nav-mobile{display:none}
   }
 </style>
+<script>
+  // Мобільне меню закривається після вибору пункту, від дотику поза ним і клавішею Esc
+  document.querySelectorAll<HTMLDetailsElement>('.nav-mobile').forEach((menu) => {
+    menu.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => (menu.open = false)));
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  });
+</script>

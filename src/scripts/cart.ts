@@ -30,7 +30,7 @@ export function cartCount() {
   return getCart().reduce((n, i) => n + i.qty, 0);
 }
 
-export type ProductInfo = { id: string; title: string; price: number; image: string | null; inStock: boolean };
+export type ProductInfo = { id: string; title: string; price: number; image: string | null; thumb: string | null; inStock: boolean };
 
 export async function loadProducts(): Promise<Record<string, ProductInfo>> {
   const res = await fetch('/products.json');

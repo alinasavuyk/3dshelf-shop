@@ -1,0 +1,84 @@
+---
+// Фільтр категорій у каталозі.
+// Планшет і комп'ютер: кнопки-чипси. Телефон: кнопка «Категорія: … ▾», що відкриває список знизу екрана.
+// Показуються всі категорії, навіть порожні.
+import { CATEGORIES } from '../data/site';
+interface Props {
+  active?: string; // slug поточної категорії, '' для «Усе»
+}
+const { active = '' } = Astro.props;
+const items = [
+  { slug: '', name: 'Усе', href: '/catalog' },
+  ...CATEGORIES.map((c) => ({ slug: c.slug, name: c.name, href: `/catalog/${c.slug}` })),
+];
+const current = items.find((i) => i.slug === active) ?? items[0];
+---
+<nav class="cat-chips" aria-label="Категорії">
+  {items.map((i) => (
+    <a class={`chip ${i.slug === active ? 'active' : ''}`} href={i.href} aria-current={i.slug === active ? 'page' : undefined}>
+      {i.name}
+    </a>
+  ))}
+</nav>
+
+<div class="cat-select">
+  <button type="button" class="cat-btn" data-cat-open aria-haspopup="dialog">
+    <span>Категорія: <strong>{current.name}</strong></span>
+    <span class="caret" aria-hidden="true">▾</span>
+  </button>
+  <dialog class="sheet" data-cat-sheet aria-label="Оберіть категорію">
+    <div class="sheet-head">
+      <strong>Категорії</strong>
+      <button type="button" class="sheet-close" data-cat-close aria-label="Закрити">✕</button>
+    </div>
+    <ul>
+      {items.map((i) => (
+        <li>
+          <a href={i.href} aria-current={i.slug === active ? 'page' : undefined}>
+            <span>{i.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </dialog>
+</div>
+
+<style>
+  /* Чипси: від 600px */
+  .cat-chips{display:none;flex-wrap:wrap;gap:10px;margin:20px 0 26px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;font-weight:800;background:#fff;white-space:nowrap}
+  .chip.active{background:var(--ink);color:#fff}
+
+  /* Телефон: кнопка й список знизу екрана */
+  .cat-select{margin:14px 0 18px}
+  .cat-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:14px;background:#fff;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+  .caret{font-size:14px}
+  .sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:80vh;padding:0 0 env(safe-area-inset-bottom);border:0;border-top:2px solid var(--ink);border-radius:20px 20px 0 0;background:#fff;color:var(--ink)}
+  .sheet::backdrop{background:rgba(31,35,64,.45)}
+  .sheet[open]{animation:sheet-up .2s ease-out}
+  @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 6px 20px;font-size:18px}
+  .sheet-close{width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--ink)}
+  .sheet ul{list-style:none;margin:0;padding:0 8px 12px}
+  .sheet a{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 12px;border-radius:12px;font-weight:700;font-size:17px}
+  .sheet a[aria-current]{background:var(--cream);font-weight:900}
+  .sheet a[aria-current]::after{content:"✓";margin-left:10px}
+
+  @media (min-width:600px){
+    .cat-chips{display:flex}
+    .cat-select{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.sheet[open]{animation:none}}
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.cat-select').forEach((root) => {
+    const sheet = root.querySelector<HTMLDialogElement>('[data-cat-sheet]')!;
+    root.querySelector('[data-cat-open]')?.addEventListener('click', () => sheet.showModal());
+    root.querySelector('[data-cat-close]')?.addEventListener('click', () => sheet.close());
+    // дотик по затемненню поза списком закриває його
+    sheet.addEventListener('click', (e) => {
+      if (e.target === sheet) sheet.close();
+    });
+  });
+</script>

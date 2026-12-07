@@ -3,6 +3,7 @@ export const SITE = {
   name: '3DShelf.shop',
   telegram: 'alina_bondarenko07', // нік без @, наприклад: alina_3d
   tiktok: '3dshelf.shop',
+  instagram: '3dshelf.shop', // нік без @; якщо порожньо, іконка не показується
 };
 
 export const CATEGORIES = [
@@ -10,6 +11,8 @@ export const CATEGORIES = [
   { slug: 'organizers', name: 'Органайзери', text: 'Підставки для ручок, кабелів, дрібниць', bg: '#D6F3F0' },
   { slug: 'decor', name: 'Декор', text: "Вази, кашпо, фігурки для інтер'єру", bg: '#E6DDFF' },
   { slug: 'keychains', name: 'Брелоки', text: 'З іменем, логотипом, на подарунок', bg: '#FFD9E8' },
+  { slug: 'clickers', name: 'Клікери', text: 'Антистрес-клікери й фіджети', bg: '#FFF1B8' },
+  { slug: 'other', name: 'Інше', text: 'Усе, що не ввійшло в інші категорії', bg: '#E2ECFF' },
 ] as const;
 
 // Фото з Cloudinary: адреса виду https://res.cloudinary.com/<cloud>/image/upload/[обробки/]v123/назва.jpg.
@@ -46,10 +49,22 @@ export function imgSrc(img: string, w?: number, h?: number) {
   return `/.netlify/images?${params}`;
 }
 
-// Набір розмірів для srcset: браузер сам обере потрібний (телефон менший, комп'ютер більший)
-export const imgSrcset = (img: string, widths: number[]) =>
+// Набір розмірів для srcset: браузер сам обере потрібний (телефон менший, комп'ютер більший).
+// ratio = висота / ширина (наприклад 4 / 3 для рамки 3:4): фото обрізається під цю форму.
+export const imgSrcset = (img: string, widths: number[], ratio?: number) =>
   import.meta.env.DEV && !img.startsWith('https://')
     ? undefined
-    : widths.map((w) => `${imgSrc(img, w)} ${w}w`).join(', ');
+    : widths.map((w) => `${imgSrc(img, w, ratio ? Math.round(w * ratio) : undefined)} ${w}w`).join(', ');
 
 export const categoryBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
+
+// «1 товар», «2 товари», «5 товарів»
+export function plural(n: number, one: string, few: string, many: string) {
+  const a = Math.abs(n) % 100;
+  const b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
+export const productsCount = (n: number) => `${n} ${plural(n, 'товар', 'товари', 'товарів')}`;

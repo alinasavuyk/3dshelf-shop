@@ -14,32 +14,62 @@ const cat = categoryBySlug(d.category);
 const text = encodeURIComponent(`Добрий день! Маю питання про: ${d.title} (${product.id})`);
 const orderUrl = `https://t.me/${SITE.telegram}?text=${text}`;
 ---
-<Layout title={`${d.title} | 3DShelf.shop`} description={d.description}>
+<Layout title={`${d.title} | 3D Полиця`} description={d.description}>
   <section class="container section">
-    <a class="back" href="/catalog">← До каталогу</a>
+    <nav class="crumbs" aria-label="Ви тут">
+      <ol>
+        <li><a href="/">Головна</a></li>
+        <li><a href="/catalog">Каталог</a></li>
+        {cat && <li><a href={`/catalog/${cat.slug}`}>{cat.name}</a></li>}
+        <li aria-current="page">{d.title}</li>
+      </ol>
+    </nav>
     <div class="layout">
-      <div class="gallery" style={`background:${cat?.bg ?? '#eee'}`}>
-        {d.images.length
-          ? d.images.map((img, i) => (
-              <img
-                src={imgSrc(img, 1200)}
-                srcset={imgSrcset(img, [600, 900, 1200])}
-                sizes="(max-width: 860px) 100vw, 55vw"
-                alt={d.title}
-                loading={i === 0 ? 'eager' : 'lazy'}
-              />
-            ))
-          : <span>[ФОТО]</span>}
+      <div class={`gallery ${d.images.length > 1 ? 'has-thumbs' : ''}`} data-gallery>
+        <div class="stage" style={d.images.length ? '' : `background:${cat?.bg ?? '#eee'}`}>
+          {d.images.length ? (
+            <div class="track" data-track>
+              {d.images.map((img, i) => (
+                <div class="slide">
+                  <img
+                    src={imgSrc(img, 900, 1200)}
+                    srcset={imgSrcset(img, [600, 900, 1200], 4 / 3)}
+                    sizes="(max-width: 899px) 100vw, 50vw"
+                    alt={`${d.title}, фото ${i + 1}`}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <span class="ph">Фото скоро</span>
+          )}
+          {d.images.length > 1 && (
+            <>
+              <button class="arrow prev" type="button" data-prev aria-label="Попереднє фото">‹</button>
+              <button class="arrow next" type="button" data-next aria-label="Наступне фото">›</button>
+              <span class="counter" data-counter>1 / {d.images.length}</span>
+            </>
+          )}
+        </div>
+        {d.images.length > 1 && (
+          <div class="thumbs">
+            {d.images.map((img, i) => (
+              <button class={`thumb ${i === 0 ? 'active' : ''}`} type="button" data-thumb={i} aria-label={`Фото ${i + 1}`}>
+                <img src={imgSrc(img, 160, 160)} width="80" height="80" alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div class="info">
-        <span class="pill">{cat?.name}</span>
         <h1>{d.title}</h1>
         <p class="price">{d.price} грн</p>
         <p>{d.description}</p>
         <dl>
           {d.size && <><dt>Розмір</dt><dd>{d.size}</dd></>}
           {d.material && <><dt>Матеріал</dt><dd>{d.material}</dd></>}
-          {d.colors.length > 0 && <><dt>Кольори</dt><dd>{d.colors.join(', ')}</dd></>}
+          {d.colors.length === 1 && <><dt>Колір</dt><dd>{d.colors[0]}</dd></>}
           <dt>Наявність</dt><dd>{d.inStock ? 'Є в наявності' : 'Друкуємо під замовлення'}</dd>
         </dl>
         <AddToCart id={product.id} colors={d.colors} />
@@ -47,19 +77,135 @@ const orderUrl = `https://t.me/${SITE.telegram}?text=${text}`;
       </div>
     </div>
   </section>
+
+  <!-- Телефон і планшет: панель знизу з ціною й кнопкою, поки основна кнопка поза екраном -->
+  <div class="buybar" data-buybar aria-hidden="true">
+    <div class="buybar-info">
+      <span class="buybar-title">{d.title}</span>
+      <strong>{d.price} грн</strong>
+    </div>
+    <button class="btn btn-dark" type="button" tabindex="-1" data-buybar-btn data-choose={d.colors.length > 1 ? '1' : undefined}>
+      {d.colors.length > 1 ? 'Обрати колір' : 'Додати в кошик'}
+    </button>
+  </div>
 </Layout>
 <style>
-  .back{font-weight:700;display:inline-block;margin-bottom:18px}
-  .layout{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,44px);align-items:start}
-  .gallery{border:2px solid var(--ink);border-radius:var(--radius);min-height:320px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:12px;font-weight:700}
-  .gallery img{width:100%;border-radius:12px}
+  .crumbs{margin-bottom:18px;font-size:14px;font-weight:700}
+  .crumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;list-style:none;margin:0;padding:0}
+  .crumbs li{display:flex;align-items:center;gap:8px;min-width:0}
+  .crumbs li + li::before{content:"›";opacity:.5}
+  .crumbs a{text-decoration:underline;text-underline-offset:3px}
+  .crumbs [aria-current]{opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+  .layout{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,4vw,44px);align-items:start}
+  /* Галерея: вертикальна рамка 3:4 (як фото з телефону), зайве обрізається; на телефоні гортається пальцем.
+     На комп'ютері рамка не вища за ~80% екрана. */
+  .gallery{display:flex;flex-direction:column;gap:12px;min-width:0}
+  /* Комп'ютер: мініатюри стовпчиком ліворуч, рамка заввишки майже весь екран (мінус шапка сайту) */
+  @media (min-width:900px){
+    .gallery{--h:calc(100vh - 190px);position:sticky;top:90px;width:min(100%, calc(var(--h) * 3 / 4));justify-self:start}
+    .gallery.has-thumbs{display:grid;grid-template-columns:76px minmax(0,1fr);width:min(100%, calc(var(--h) * 3 / 4 + 88px))}
+    .gallery.has-thumbs .stage{grid-column:2;grid-row:1}
+    .gallery.has-thumbs .thumbs{grid-column:1;grid-row:1;flex-direction:column;overflow-x:hidden;overflow-y:auto;height:0;min-height:100%}
+  }
+  .stage{position:relative;aspect-ratio:3/4;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+  .track::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+  .slide img{width:100%;height:100%;object-fit:cover}
+  .ph{font-weight:800;opacity:.6}
+  .arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--white);font-size:28px;line-height:1;font-weight:900;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0 0 4px;color:var(--ink)}
+  .arrow.prev{left:12px}
+  .arrow.next{right:12px}
+  .arrow:disabled{opacity:.3;cursor:default}
+  @media (hover:hover){.arrow{display:flex}}
+  .counter{position:absolute;right:12px;bottom:12px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+  .thumbs{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px}
+  .thumb{flex:0 0 auto;width:72px;height:72px;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--white);cursor:pointer;opacity:.6}
+  .thumb.active{border-color:var(--ink);opacity:1}
+  .thumb img{width:100%;height:100%;object-fit:cover}
   .info{display:flex;flex-direction:column;gap:14px}
-  .pill{align-self:flex-start;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px}
-  h1{font-size:clamp(30px,5vw,44px)}
+  h1{font-size:clamp(26px,5vw,44px)}
   .price{font-size:28px;font-weight:900}
   dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
   dt{font-weight:800}
   dd{margin:0}
   .ask{font-weight:700;text-decoration:underline}
-  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  @media (max-width:899px){
+    .layout{grid-template-columns:1fr}
+    .section{padding-bottom:110px}
+  }
+
+  .buybar{display:none}
+  @media (max-width:899px){
+    .buybar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid var(--ink);transform:translateY(110%);transition:transform .2s}
+    .buybar.show{transform:none}
+    .buybar-info{display:flex;flex-direction:column;min-width:0;flex:1}
+    .buybar-title{font-size:13px;font-weight:700;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .buybar strong{font-size:20px;font-weight:900;line-height:1.2}
+    .buybar .btn{flex:none;padding:12px 20px}
+  }
 </style>
+<script>
+  // Галерея: мініатюри, стрілки й лічильник синхронізуються з прокруткою фото
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const track = g.querySelector<HTMLElement>('[data-track]');
+    if (!track) return;
+    const thumbs = [...g.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+    const prev = g.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = g.querySelector<HTMLButtonElement>('[data-next]');
+    const counter = g.querySelector<HTMLElement>('[data-counter]');
+    const total = track.children.length;
+    let current = 0;
+
+    const go = (i: number) => track.scrollTo({ left: i * track.clientWidth });
+    const update = () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i === current && counter?.dataset.ready) return;
+      current = i;
+      thumbs.forEach((t, k) => t.classList.toggle('active', k === i));
+      // гортаємо лише ряд мініатюр (не всю сторінку), щоб активна була видна
+      const t = thumbs[i];
+      const row = t?.parentElement;
+      if (t && row) {
+        if (t.offsetLeft < row.scrollLeft) row.scrollLeft = t.offsetLeft;
+        else if (t.offsetLeft + t.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = t.offsetLeft + t.offsetWidth - row.clientWidth;
+        if (t.offsetTop < row.scrollTop) row.scrollTop = t.offsetTop;
+        else if (t.offsetTop + t.offsetHeight > row.scrollTop + row.clientHeight) row.scrollTop = t.offsetTop + t.offsetHeight - row.clientHeight;
+      }
+      if (counter) { counter.textContent = `${i + 1} / ${total}`; counter.dataset.ready = '1'; }
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === total - 1;
+    };
+
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    thumbs.forEach((t) => t.addEventListener('click', () => go(Number(t.dataset.thumb))));
+    prev?.addEventListener('click', () => go(Math.max(0, current - 1)));
+    next?.addEventListener('click', () => go(Math.min(total - 1, current + 1)));
+    update();
+  });
+</script>
+<script>
+  // Нижня панель: видна, поки основний блок «Додати в кошик» поза екраном
+  const bar = document.querySelector<HTMLElement>('[data-buybar]');
+  const atc = document.querySelector<HTMLElement>('.atc');
+  const barBtn = document.querySelector<HTMLButtonElement>('[data-buybar-btn]');
+  if (bar && atc && barBtn) {
+    const setShown = (on: boolean) => {
+      bar.classList.toggle('show', on);
+      bar.setAttribute('aria-hidden', String(!on));
+      barBtn.tabIndex = on ? 0 : -1;
+    };
+    new IntersectionObserver(([e]) => setShown(!e.isIntersecting && e.boundingClientRect.top > 0)).observe(atc);
+    const label = barBtn.textContent;
+    barBtn.addEventListener('click', () => {
+      // кілька кольорів: спершу показуємо вибір кольору
+      if (barBtn.dataset.choose) {
+        atc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      atc.querySelector<HTMLButtonElement>('.atc-btn')?.click();
+      barBtn.textContent = '✓ Додано';
+      setTimeout(() => (barBtn.textContent = label), 1800);
+    });
+  }
+</script>

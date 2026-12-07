@@ -1,22 +1,95 @@
 ---
+// Картка товару в каталозі: квадратне фото, назва, ціна і кнопка «у кошик».
+// На комп'ютері при наведенні показується друге фото, якщо воно є.
+// Уся картка клікається (посилання розтягнуте на всю площу), кнопка кошика лежить над ним.
+// Товар із кількома кольорами кнопкою не додається: вона веде на сторінку товару, щоб обрати колір.
 import { categoryBySlug, imgSrc } from '../data/site';
-const { product } = Astro.props;
+interface Props {
+  product: any;
+  showCategory?: boolean;
+}
+const { product, showCategory = true } = Astro.props;
 const d = product.data;
 const cat = categoryBySlug(d.category);
-const img = d.images[0];
+const [img, img2] = d.images;
+const href = `/product/${product.id}`;
+const needsColor = d.colors.length > 1;
 ---
-<article class="card product">
-  <a class="media" href={`/product/${product.id}`} style={`background:${cat?.bg ?? '#eee'}`}>
-    {img ? <img src={imgSrc(img, 600, 600)} width="600" height="600" alt={d.title} loading="lazy" /> : <span>[ФОТО]</span>}
-  </a>
-  <a class="name" href={`/product/${product.id}`}>{d.title}</a>
-  <span class="price">{d.price} грн{!d.inStock && ' · немає в наявності'}</span>
-  <a class="btn" href={`/product/${product.id}`}>Детальніше</a>
+<article class="pcard">
+  <div class="media" style={`background:${cat?.bg ?? '#eee'}`}>
+    {img ? (
+      <>
+        <img src={imgSrc(img, 600, 600)} width="600" height="600" alt="" loading="lazy" />
+        {img2 && <img class="alt" src={imgSrc(img2, 600, 600)} width="600" height="600" alt="" loading="lazy" />}
+      </>
+    ) : (
+      <span class="ph">Фото скоро</span>
+    )}
+    {!d.inStock && <span class="badge">Під замовлення</span>}
+  </div>
+  <div class="body">
+    {showCategory && <span class="cat">{cat?.name}</span>}
+    <h3 class="name"><a class="stretch" href={href}>{d.title}</a></h3>
+    <div class="bottom">
+      <span class="price">{d.price} <small>грн</small></span>
+      {needsColor ? (
+        <a class="quick" href={href} aria-label={`Обрати колір: ${d.title}`} title="Обрати колір">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="10" cy="20" r="1.6" fill="currentColor" /><circle cx="17" cy="20" r="1.6" fill="currentColor" /></svg>
+        </a>
+      ) : (
+        <button class="quick" type="button" data-quick-add={product.id} data-color={d.colors[0]} aria-label={`Додати в кошик: ${d.title}`} title="Додати в кошик">
+          <svg class="i-cart" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="10" cy="20" r="1.6" fill="currentColor" /><circle cx="17" cy="20" r="1.6" fill="currentColor" /></svg>
+          <svg class="i-ok" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      )}
+    </div>
+  </div>
 </article>
 <style>
-  .product{gap:10px}
-  .media{display:flex;align-items:center;justify-content:center;height:170px;border-radius:14px;overflow:hidden;font-weight:700}
-  .media img{width:100%;height:100%;object-fit:cover}
-  .name{font-weight:800;font-size:18px}
-  .price{font-weight:700}
+  .pcard{position:relative;display:flex;flex-direction:column;background:var(--white);border:2px solid var(--ink);border-radius:18px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+  .pcard:hover{transform:translateY(-3px);box-shadow:0 6px 0 var(--ink)}
+  .pcard:has(:focus-visible){outline:3px solid var(--purple);outline-offset:2px}
+  .stretch{color:inherit}
+  .stretch::after{content:"";position:absolute;inset:0;z-index:1}
+  .stretch:focus{outline:none}
+  .media{position:relative;aspect-ratio:1/1;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
+  .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+  .media .alt{opacity:0}
+  @media (hover:hover){.pcard:hover .media .alt{opacity:1}}
+  .ph{font-weight:800;opacity:.6}
+  .badge{position:absolute;left:8px;top:8px;background:var(--white);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+  .body{display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px;flex:1}
+  .cat{font-size:12px;font-weight:700;opacity:.65}
+  /* Назва: 3 рядки на телефоні, 2 на ширших екранах */
+  .name{font-size:15px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .bottom{margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .price{font-size:20px;font-weight:900;white-space:nowrap}
+  .price small{font-size:14px;font-weight:800}
+  .quick{position:relative;z-index:2;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--yellow);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .1s}
+  .quick:hover{color:var(--ink);transform:scale(1.06)}
+  .quick:active{transform:scale(.94)}
+  .quick .i-ok{display:none}
+  .quick.done{background:var(--teal);color:#fff}
+  .quick.done .i-cart{display:none}
+  .quick.done .i-ok{display:block}
+  @media (min-width:600px){
+    .body{padding:12px 16px 16px}
+    .name{font-size:17px;-webkit-line-clamp:2;line-clamp:2;min-height:2.6em}
+    .price{font-size:22px}
+  }
 </style>
+<script>
+  import { addToCart } from '../scripts/cart';
+  document.querySelectorAll<HTMLButtonElement>('[data-quick-add]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      addToCart(btn.dataset.quickAdd!, 1, btn.dataset.color || undefined);
+      btn.classList.add('done');
+      const label = btn.getAttribute('aria-label') ?? '';
+      btn.setAttribute('aria-label', 'Додано в кошик');
+      setTimeout(() => {
+        btn.classList.remove('done');
+        btn.setAttribute('aria-label', label);
+      }, 1600);
+    });
+  });
+</script>
