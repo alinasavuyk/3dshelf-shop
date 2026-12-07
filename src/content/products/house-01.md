@@ -8,7 +8,8 @@ material: PLA
 colors:
   - Білий
 images:
-  - https://res.cloudinary.com/te4ac0kn/image/upload/v1796654108/handy_1796653093529_wi9n0e.png
+  - https://res.cloudinary.com/te4ac0kn/image/upload/v1796655656/handy_1796653093529_1_qzx0on.png
+  - https://res.cloudinary.com/te4ac0kn/image/upload/v1796655678/20261109_154109_1_cjxflf.jpg
 inStock: true
 featured: false
 ---
