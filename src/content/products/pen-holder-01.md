@@ -10,8 +10,7 @@ material: Pla
 colors:
   - Сірий
 images:
-  - https://res.cloudinary.com/te4ac0kn/image/upload/v1796657349/bhib8oiraxcpssv3dkc8.jpg
-  - https://res.cloudinary.com/te4ac0kn/image/upload/v1796657400/rlffzwjvyrrkytl789vs.jpg
+  - https://res.cloudinary.com/te4ac0kn/image/upload/v1796720382/tamfggaseoswb7n5yvzy.jpg
 inStock: true
 featured: true
 ---
