@@ -1,7 +1,7 @@
 // Тут змінюються контакти та спільні налаштування сайту
 export const SITE = {
   name: '3DShelf.shop',
-  telegram: 'alina_bondarenko07', // нік без @, наприклад: alina_3d
+  telegram: 'shelf3d_ua', // нік без @, наприклад: alina_3d
   tiktok: '3dshelf.shop',
   instagram: '3dshelf.shop', // нік без @; якщо порожньо, іконка не показується
   viber: '+380956383647', // номер для кнопки Viber (сам номер на сайті текстом не показується)

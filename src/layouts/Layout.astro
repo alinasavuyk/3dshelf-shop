@@ -17,7 +17,8 @@ const {
   noindex = false,
 } = Astro.props;
 // Повні адреси (з https://…) для прев'ю в Telegram, Instagram, Viber, Facebook
-const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // без «/» у кінці, як у посиланнях на сайті
+// Адреса сторінки як у посиланнях на сайті: без «.html», «index» і «/» у кінці
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/(^|\/)index$/, '$1').replace(/(.)\/$/, '$1');
 const pageUrl = new URL(path, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 ---
