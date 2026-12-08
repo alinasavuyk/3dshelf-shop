@@ -13,7 +13,7 @@ const all = await getCollection('products');
 // товари, у яких це головна або додаткова категорія
 const products = all.filter((p) => p.data.category === cat.slug || p.data.extraCategories.includes(cat.slug));
 ---
-<Layout title={`${cat.name} | 3D Полиця`} description={`${cat.name}, надруковані на 3D-принтері: ${cat.text.toLowerCase()}. Доставка Новою поштою по Україні.`}>
+<Layout title={`${cat.name} | 3D Полиця`} description={`${cat.name}, надруковані на 3D-принтері: ${cat.text.toLowerCase()}. Доставка Новою поштою та Укрпоштою по Україні.`}>
   <section class="container section">
     <div class="head">
       <h1>{cat.name}</h1>

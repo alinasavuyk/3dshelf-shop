@@ -5,14 +5,14 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
-  image?: string; // картинка для прев'ю посилання (1200×630); за замовчуванням /images/og.jpg
+  image?: string; // картинка для прев'ю посилання (1200×630); за замовчуванням /images/og-2.jpg
   type?: 'website' | 'product';
   noindex?: boolean; // не показувати сторінку в Google (кошик, оформлення)
 }
 const {
   title = '3D Полиця | вироби, надруковані на 3D-принтері',
-  description = 'Іграшки, декор, органайзери, брелоки й клікери, надруковані на 3D-принтері. Друк за вашою моделлю. Доставка Новою поштою по Україні.',
-  image = '/images/og.jpg',
+  description = 'Друкуємо на 3D-принтері іграшки, декор, органайзери й клікери, а також вироби за вашою моделлю. Доставка Новою поштою та Укрпоштою по всій Україні.',
+  image = '/images/og-2.jpg',
   type = 'website',
   noindex = false,
 } = Astro.props;
