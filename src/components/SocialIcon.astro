@@ -1,0 +1,25 @@
+---
+// Іконки соцмереж і месенджерів (колір береться з тексту: currentColor)
+interface Props {
+  icon: 'tg' | 'viber' | 'ig' | 'tt';
+  size?: number;
+}
+const { icon, size = 24 } = Astro.props;
+---
+<svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+  {icon === 'tg' && <path d="M21.5 4.3 2.9 11.5c-.9.4-.9 1.6.1 1.9l4.6 1.4 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6l3.2-15.4c.2-.9-.7-1.6-1.5-1.5Zm-3.4 3.6-8 7.3-.3 3-1.2-4 9-6.6c.4-.3.8.1.5.3Z" fill="currentColor" />}
+  {icon === 'viber' && (
+    <>
+      <path d="M12 2.5c-4.9 0-8.6 2.6-8.6 7.9 0 3 1.2 5.2 3.4 6.5v3.6c0 .5.6.8 1 .4l2.9-3c.4 0 .8.1 1.3.1 4.9 0 8.6-2.6 8.6-7.6S16.9 2.5 12 2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <path d="M9.3 7.1c.3-.2.7-.1.9.2l.8 1.3c.2.3.1.7-.2.9l-.5.4c.4 1.2 1.3 2.1 2.5 2.6l.4-.5c.2-.3.6-.4.9-.2l1.3.8c.3.2.4.6.2.9l-.5.8c-.3.4-.8.6-1.3.5-2.6-.6-4.6-2.6-5.2-5.2-.1-.5.1-1 .5-1.3Z" fill="currentColor" />
+    </>
+  )}
+  {icon === 'ig' && (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+      <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2" />
+      <circle cx="17.4" cy="6.6" r="1.4" fill="currentColor" />
+    </>
+  )}
+  {icon === 'tt' && <path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.4 6.4 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.4 1.3V6.5a4.5 4.5 0 0 1-4.4-4.5Z" fill="currentColor" />}
+</svg>

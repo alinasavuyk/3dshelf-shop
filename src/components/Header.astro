@@ -1,10 +1,17 @@
 ---
 import CartLink from './CartLink.astro';
+// Повне меню (комп'ютер)
 const links = [
   { href: '/catalog', label: 'Каталог' },
   { href: '/#custom', label: 'Свій друк' },
-  { href: '/#how', label: 'Як замовити' },
-  { href: '/#contacts', label: 'Контакти' },
+  { href: '/delivery', label: 'Доставка й оплата' },
+  { href: '/contacts', label: 'Контакти' },
+];
+// Меню ☰ (телефон і планшет): те саме плюс сторінки для покупців
+const mobileLinks = [
+  ...links,
+  { href: '/faq', label: 'Питання й відповіді' },
+  { href: '/returns', label: 'Повернення й обмін' },
 ];
 ---
 <header class="site-header">
@@ -22,7 +29,7 @@ const links = [
       <details class="nav-mobile">
         <summary><span class="burger" aria-hidden="true"></span><span class="sr-only">Меню</span></summary>
         <nav aria-label="Мобільне меню">
-          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+          {mobileLinks.map((l) => <a href={l.href}>{l.label}</a>)}
           <a class="btn btn-yellow" href="/#custom">Замовити друк</a>
         </nav>
       </details>

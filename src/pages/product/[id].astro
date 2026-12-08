@@ -2,7 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import AddToCart from '../../components/AddToCart.astro';
-import { SITE, categoryBySlug, imgSrc, imgSrcset } from '../../data/site';
+import ProductCard from '../../components/ProductCard.astro';
+import { SITE, TERMS, categoryBySlug, imgSrc, imgSrcset } from '../../data/site';
 
 export async function getStaticPaths() {
   const products = await getCollection('products');
@@ -10,11 +11,47 @@ export async function getStaticPaths() {
 }
 const { product } = Astro.props;
 const d = product.data;
+
+// «Схожі товари»: спершу з тих самих категорій, потім решта; до 4 штук
+const all = await getCollection('products');
+const cats = [d.category, ...d.extraCategories];
+const inCats = (p: typeof product) => [p.data.category, ...p.data.extraCategories].some((c) => cats.includes(c));
+const others = all.filter((p) => p.id !== product.id);
+const related = [...others.filter(inCats), ...others.filter((p) => !inCats(p))].slice(0, 4);
 const cat = categoryBySlug(d.category);
 const text = encodeURIComponent(`Добрий день! Маю питання про: ${d.title} (${product.id})`);
 const orderUrl = `https://t.me/${SITE.telegram}?text=${text}`;
+
+// Для Google і прев'ю посилання: короткий опис (до ~160 знаків) і фото товару
+const clean = d.description.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+const metaDescription = clean.length > 160 ? clean.slice(0, clean.lastIndexOf(' ', 157)) + '…' : clean;
+// JPG (не всі соцмережі розуміють WebP); фото з Cloudinary цілим на кремовому фоні, а не обрізане
+const ogImage = d.images[0]
+  ? d.images[0].startsWith('https://res.cloudinary.com/')
+    ? imgSrc(d.images[0], 1200, 630).replace('f_auto,', 'f_jpg,').replace('c_fill,g_auto', 'c_pad,b_rgb:FBF4E8')
+    : imgSrc(d.images[0], 1200, 630) + '&fm=jpg'
+  : undefined;
+// Дані товару для Google (ціна, наявність): https://developers.google.com/search/docs/appearance/structured-data/product
+const pageUrl = new URL(`/product/${product.id}`, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: d.title,
+  description: clean,
+  sku: product.id,
+  image: d.images.map((i) => new URL(imgSrc(i, 1200), Astro.site).href),
+  brand: { '@type': 'Brand', name: '3D Полиця' },
+  offers: {
+    '@type': 'Offer',
+    url: pageUrl,
+    price: d.price,
+    priceCurrency: 'UAH',
+    availability: d.inStock ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+  },
+};
 ---
-<Layout title={`${d.title} | 3D Полиця`} description={d.description}>
+<Layout title={`${d.title} | 3D Полиця`} description={metaDescription} image={ogImage} type="product">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <section class="container section">
     <nav class="crumbs" aria-label="Ви тут">
       <ol>
@@ -73,10 +110,23 @@ const orderUrl = `https://t.me/${SITE.telegram}?text=${text}`;
           <dt>Наявність</dt><dd>{d.inStock ? 'Є в наявності' : 'Друкуємо під замовлення'}</dd>
         </dl>
         <AddToCart id={product.id} colors={d.colors} />
+        <ul class="perks">
+          <li><span aria-hidden="true">⏱</span>Відправка {d.inStock ? `за ${TERMS.shipInStock}` : `за ${TERMS.shipToOrder} (друкуємо для вас)`}</li>
+          <li><span aria-hidden="true">🚚</span><a href="/delivery">Нова пошта та Укрпошта</a></li>
+          <li><span aria-hidden="true">💳</span>Оплата при отриманні або на картку</li>
+          <li><span aria-hidden="true">↩</span><a href="/returns">{TERMS.returnDays} днів на повернення</a></li>
+        </ul>
         <a class="ask" href={orderUrl} target="_blank" rel="noopener noreferrer">Запитати про товар у Telegram</a>
       </div>
     </div>
   </section>
+
+  {related.length > 0 && (
+    <section class="container related">
+      <h2>Вам також може сподобатися</h2>
+      <div class="products">{related.map((p) => <ProductCard product={p} />)}</div>
+    </section>
+  )}
 
   <!-- Телефон і планшет: панель знизу з ціною й кнопкою, поки основна кнопка поза екраном -->
   <div class="buybar" data-buybar aria-hidden="true">
@@ -130,9 +180,18 @@ const orderUrl = `https://t.me/${SITE.telegram}?text=${text}`;
   dt{font-weight:800}
   dd{margin:0}
   .ask{font-weight:700;text-decoration:underline}
+  .perks{list-style:none;margin:4px 0 0;padding:14px 16px;display:grid;gap:8px;background:var(--white);border:2px dashed rgba(31,35,64,.35);border-radius:16px;font-weight:700;font-size:15px}
+  .perks li{display:flex;align-items:baseline;gap:10px}
+  .perks span{flex:none;width:22px;text-align:center}
+  .perks a{text-decoration:underline;text-underline-offset:3px}
+  .related{padding-bottom:clamp(32px,6vw,64px)}
+  .related h2{font-size:clamp(24px,4vw,34px);margin-bottom:18px}
+  /* Телефон: у шляху угорі без назви товару (вона й так великим заголовком нижче) */
+  @media (max-width:599px){.crumbs [aria-current]{display:none}}
   @media (max-width:899px){
     .layout{grid-template-columns:1fr}
-    .section{padding-bottom:110px}
+    .section{padding-bottom:40px}
+    .related{padding-bottom:110px}
   }
 
   .buybar{display:none}

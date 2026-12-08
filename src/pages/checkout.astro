@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 ---
-<Layout title="Оформлення замовлення | 3D Полиця">
+<Layout title="Оформлення замовлення | 3D Полиця" noindex>
   <section class="container section">
     <h1>Оформлення замовлення</h1>
     <div class="wrap">
@@ -10,8 +10,18 @@ import Layout from '../layouts/Layout.astro';
         <label>Ім'я<input name="firstName" required maxlength="60" autocomplete="given-name" /></label>
         <label>По батькові<input name="middleName" maxlength="60" autocomplete="additional-name" /></label>
         <label>Телефон<input name="phone" type="tel" required placeholder="+380…" autocomplete="tel" /></label>
+        <fieldset class="field carriers">
+          <legend>Доставка</legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="carrier" value="novaposhta" checked /><span>Нова пошта</span></label>
+            <label class="pill"><input type="radio" name="carrier" value="ukrposhta" /><span>Укрпошта</span></label>
+          </div>
+          <small><a href="/delivery" target="_blank"><u>Умови доставки й оплати</u></a></small>
+        </fieldset>
+        <!-- Поля обраного перевізника; поля іншого вимикаються (disabled) і не відправляються -->
+        <div class="carrier-block" data-carrier-block="novaposhta">
         <div class="field">
-          <label for="city">Місто (Нова пошта)</label>
+          <label for="city">Місто</label>
           <div class="combo">
             <input name="city" id="city" required maxlength="150" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cities" placeholder="Почніть вводити назву" />
             <ul id="cities" class="opts" role="listbox" hidden></ul>
@@ -25,13 +35,22 @@ import Layout from '../layouts/Layout.astro';
           </div>
           <small>Оберіть зі списку. Якщо списку немає, впишіть номер відділення вручну.</small>
         </div>
+        </div>
+        <div class="carrier-block" data-carrier-block="ukrposhta" hidden>
+          <label>Місто або село<input name="city" required maxlength="150" autocomplete="address-level2" disabled /></label>
+          <div class="field">
+            <label for="postIndex">Індекс відділення Укрпошти</label>
+            <input name="postIndex" id="postIndex" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Наприклад, 39600" autocomplete="postal-code" disabled />
+            <small>5 цифр. Не знаєте індекс? Знайдіть відділення на <a href="https://index.ukrposhta.ua/" target="_blank" rel="noopener noreferrer"><u>сайті Укрпошти</u></a>.</small>
+          </div>
+        </div>
         <div class="field">
           <label for="payment">Оплата</label>
           <select name="payment" id="payment">
             <option value="cod">При отриманні</option>
-            <option value="prepay">Передоплата</option>
+            <option value="card">На картку</option>
           </select>
-          <small>При отриманні: накладений платіж на Новій пошті. Передоплата: ми напишемо вам із реквізитами.</small>
+          <small>При отриманні: накладений платіж у відділенні. На картку: після замовлення надішлемо реквізити в Telegram або Viber.</small>
         </div>
         <label>Коментар до замовлення<textarea name="comment" rows="3" maxlength="500"></textarea></label>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -60,6 +79,16 @@ import Layout from '../layouts/Layout.astro';
   .empty{max-width:560px;gap:16px;align-items:flex-start}
   .field{display:flex;flex-direction:column;gap:4px}
   .field label{font-weight:700}
+  .carriers{border:0;margin:0;padding:0;min-width:0}
+  .carriers legend{font-weight:700;padding:0;margin-bottom:6px}
+  .pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form .pill{position:relative;flex-direction:row;cursor:pointer}
+  .pill input{position:absolute;opacity:0;pointer-events:none}
+  .pill span{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:800;text-align:center}
+  .pill input:checked + span{background:var(--ink);color:#fff}
+  .pill input:focus-visible + span{outline:3px solid var(--purple);outline-offset:2px}
+  .carrier-block{display:flex;flex-direction:column;gap:14px}
+  .carrier-block[hidden]{display:none}
   .combo{position:relative}
   .opts{position:absolute;left:0;right:0;top:100%;z-index:10;margin:4px 0 0;padding:6px;list-style:none;background:#fff;border:2px solid var(--ink);border-radius:12px;max-height:260px;overflow:auto}
   .opts[hidden]{display:none}
@@ -78,6 +107,18 @@ import Layout from '../layouts/Layout.astro';
   const submit = document.getElementById('submit') as HTMLButtonElement;
   const cityEl = document.getElementById('city') as HTMLInputElement;
   const whEl = document.getElementById('wh') as HTMLInputElement;
+
+  // Перевізник: показуємо поля обраного, поля іншого вимикаємо
+  const carrierBlocks = document.querySelectorAll<HTMLElement>('[data-carrier-block]');
+  const setCarrier = (value: string) => {
+    carrierBlocks.forEach((b) => {
+      const on = b.dataset.carrierBlock === value;
+      b.hidden = !on;
+      b.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.disabled = !on));
+    });
+  };
+  form.querySelectorAll<HTMLInputElement>('input[name=carrier]').forEach((r) => r.addEventListener('change', () => setCarrier(r.value)));
+  setCarrier((form.querySelector<HTMLInputElement>('input[name=carrier]:checked'))?.value ?? 'novaposhta');
   const citiesEl = document.getElementById('cities')!;
   const whsEl = document.getElementById('whs')!;
   let cityRef = '';
@@ -174,7 +215,7 @@ import Layout from '../layouts/Layout.astro';
     if (!form.reportValidity()) return;
     const fd = new FormData(form);
     const body = {
-      customer: Object.fromEntries(['lastName','firstName','middleName','phone','city','warehouse','payment','comment'].map((k) => [k, String(fd.get(k) ?? '')])),
+      customer: Object.fromEntries(['lastName','firstName','middleName','phone','carrier','city','warehouse','postIndex','payment','comment'].map((k) => [k, String(fd.get(k) ?? '')])),
       items: getCart(),
       consent: fd.get('consent') === 'on',
       website: String(fd.get('website') ?? ''),

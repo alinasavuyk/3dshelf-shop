@@ -47,3 +47,15 @@ p{margin:0}
 /* Підвал завжди внизу екрана, навіть на коротких сторінках */
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body > main{flex:1}
+
+/* Текстові сторінки: доставка, повернення, FAQ, контакти, конфіденційність */
+.prose{max-width:760px}
+.prose h1{font-size:clamp(30px,5vw,46px);margin-bottom:8px}
+.prose .lead{font-size:18px;opacity:.8;margin:0 0 24px}
+.prose h2{font-size:22px;margin:0 0 8px}
+.prose p,.prose ul{margin:0 0 10px}
+.prose ul{padding-left:22px}
+.prose li{margin-bottom:4px}
+.prose a:not(.btn){text-decoration:underline;text-underline-offset:3px}
+.prose .card{margin-bottom:16px;gap:6px}
+.prose .card > :last-child{margin-bottom:0}

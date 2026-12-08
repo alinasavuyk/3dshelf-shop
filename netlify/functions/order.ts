@@ -33,14 +33,18 @@ export default async (req: Request) => {
   const firstName = clean(c.firstName, 60);
   const middleName = clean(c.middleName, 60);
   const phone = normalizePhone(String(c.phone ?? ''));
+  const carrier = c.carrier === 'ukrposhta' ? 'ukrposhta' : 'novaposhta';
   const city = clean(c.city, 150);
   const warehouse = clean(c.warehouse, 200);
+  const postIndex = clean(c.postIndex, 10);
   const comment = clean(c.comment, 500);
-  const payment = c.payment === 'prepay' ? 'Передоплата (уточнити)' : 'Накладений платіж';
+  const payment = c.payment === 'card' || c.payment === 'prepay' ? 'Оплата на картку (надіслати реквізити)' : 'Накладений платіж';
 
   if (lastName.length < 2 || firstName.length < 2) return json({ error: 'Вкажіть прізвище та ім\'я' }, 400);
   if (!phone) return json({ error: 'Вкажіть телефон у форматі +380XXXXXXXXX' }, 400);
-  if (city.length < 2 || warehouse.length < 1) return json({ error: 'Вкажіть місто та відділення' }, 400);
+  if (city.length < 2) return json({ error: 'Вкажіть місто' }, 400);
+  if (carrier === 'novaposhta' && warehouse.length < 1) return json({ error: 'Вкажіть відділення Нової пошти' }, 400);
+  if (carrier === 'ukrposhta' && !/^\d{5}$/.test(postIndex)) return json({ error: 'Вкажіть індекс відділення Укрпошти (5 цифр)' }, 400);
   if (body.consent !== true) return json({ error: 'Потрібна згода на обробку даних' }, 400);
 
   const rawItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
@@ -76,7 +80,7 @@ export default async (req: Request) => {
     '',
     `Отримувач: ${lastName} ${firstName} ${middleName}`.trim(),
     `Телефон: ${phone}`,
-    `Нова пошта: ${city}, ${warehouse}`,
+    carrier === 'ukrposhta' ? `Доставка: Укрпошта, ${city}, індекс ${postIndex}` : `Доставка: Нова пошта, ${city}, ${warehouse}`,
     comment ? `Коментар: ${comment}` : '',
   ].join('\n');
 

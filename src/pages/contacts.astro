@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { SITE, SOCIALS } from '../data/site';
+---
+<Layout title="Контакти | 3D Полиця" description={`Зв'язатися з 3D Полицею: Telegram, Viber, Instagram, TikTok. Місто ${SITE.city}, доставка по всій Україні.`}>
+  <section class="container section prose">
+    <h1>Контакти</h1>
+    <p class="lead">Пишіть з будь-якого питання: про товар, індивідуальний друк, доставку чи замовлення.</p>
+
+    <div class="contacts">
+      {SOCIALS.map((s) => (
+        <a class={`contact ${s.icon}`} href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
+          <span class="ico"><SocialIcon icon={s.icon} size={26} /></span>
+          <span class="txt"><strong>{s.name}</strong><small>{s.note}</small></span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="card">
+      <h2>📍 Де ми</h2>
+      <p>Місто {SITE.city}. Самовивозу немає, відправляємо Новою поштою та Укрпоштою по всій Україні. <a href="/delivery">Доставка й оплата</a>.</p>
+    </div>
+    <div class="card">
+      <h2>🖨 Індивідуальний друк</h2>
+      <p>Маєте свою 3D-модель (STL, 3MF) чи ідею? Надішліть її в Telegram: підкажемо матеріал і колір, назвемо ціну й строки.</p>
+    </div>
+  </section>
+</Layout>
+<style>
+  .contacts{display:grid;gap:12px;margin-bottom:20px}
+  .contact{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--white);border:2px solid var(--ink);border-radius:16px;text-decoration:none !important;transition:transform .15s,box-shadow .15s}
+  .contact:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--ink)}
+  .ico{flex:none;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--ink)}
+  .tg .ico{background:#229ED9}
+  .viber .ico{background:#7360F2}
+  .ig .ico{background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)}
+  .tt .ico{background:#111}
+  .txt{display:flex;flex-direction:column;flex:1;min-width:0}
+  .txt strong{font-size:18px}
+  .txt small{font-size:14px;opacity:.7}
+  .go{font-size:22px;font-weight:900}
+  @media (min-width:600px){.contacts{grid-template-columns:1fr 1fr}}
+  @media (prefers-reduced-motion:reduce){.contact{transition:none}}
+</style>

@@ -4,6 +4,25 @@ export const SITE = {
   telegram: 'alina_bondarenko07', // нік без @, наприклад: alina_3d
   tiktok: '3dshelf.shop',
   instagram: '3dshelf.shop', // нік без @; якщо порожньо, іконка не показується
+  viber: '+380956383647', // номер для кнопки Viber (сам номер на сайті текстом не показується)
+  city: 'Кременчук',
+};
+
+export const viberUrl = (phone: string) => `viber://chat?number=${encodeURIComponent(phone)}`;
+
+// Посилання на соцмережі й месенджери (порожній нік або номер: пункт не показується)
+export const SOCIALS = [
+  SITE.telegram && { icon: 'tg', name: 'Telegram', href: `https://t.me/${SITE.telegram}`, note: 'Найшвидше відповідаємо тут' },
+  SITE.viber && { icon: 'viber', name: 'Viber', href: viberUrl(SITE.viber), note: 'Відкриється чат у Viber' },
+  SITE.instagram && { icon: 'ig', name: 'Instagram', href: `https://www.instagram.com/${SITE.instagram}/`, note: 'Новинки й процес друку' },
+  SITE.tiktok && { icon: 'tt', name: 'TikTok', href: `https://www.tiktok.com/@${SITE.tiktok}`, note: 'Відео з друку' },
+].filter(Boolean) as { icon: 'tg' | 'viber' | 'ig' | 'tt'; name: string; href: string; note: string }[];
+
+// Умови магазину: використовуються на сторінках «Доставка й оплата», «Повернення», FAQ і на сторінці товару
+export const TERMS = {
+  shipInStock: '1–2 робочі дні',
+  shipToOrder: '3–7 робочих днів',
+  returnDays: 14,
 };
 
 export const CATEGORIES = [

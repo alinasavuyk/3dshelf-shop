@@ -5,8 +5,10 @@
 ## Стек
 
 - Astro (статична збірка) + TypeScript. Звичайні `.astro` компоненти, без React, поки немає потреби.
-- Хостинг: Netlify. Публікується НЕ кожен push: лише commit, у повідомленні якого є `[deploy]` (команда `ignore` у `netlify.toml`), або кнопка «🚀 Опублікувати сайт» в адмінці (функція `publish.ts` запускає Build hook з env `BUILD_HOOK_URL`, тільки для того, хто увійшов в Identity). Домен `3dshelf.shop` (підключення ще в планах).
-- Назва бренду в інтерфейсі: «3D Полиця» (шапка, підвал, заголовки вкладок); 3dshelf.shop лише адреса.
+- Хостинг: Netlify. Публікується НЕ кожен push: лише commit, у повідомленні якого є `[deploy]` (команда `ignore` у `netlify.toml`), або кнопка «🚀 Опублікувати сайт» в адмінці (функція `publish.ts` запускає Build hook з env `BUILD_HOOK_URL`, тільки для того, хто увійшов в Identity). Домен `3dshelf.com.ua` (куплений у Hostiq 07.12.2026, продовження 713 грн/рік, автопродовження ввімкнене; NS вказують на Netlify DNS: dns1–dns4.p05.nsone.net). Netlify-адреса: 3dshelfshop.netlify.app.
+- Логотип: значок «Стелаж» (`public/favicon.svg`, також favicon.ico, apple-touch-icon.png, images/logo-512.png) для вкладки браузера й прев'ю посилань (`public/images/og.jpg`, 1200×630). У шапці сайту лишається дракончик (`images/badge.png`) як талісман, так вирішила власниця.
+- SEO: `Layout.astro` приймає title, description, image, type, noindex; адреса сайту з env `URL` Netlify (`astro.config.mjs`). Є `/sitemap.xml`, `/robots.txt`, дані Product (JSON-LD) на сторінці товару.
+- Назва бренду в інтерфейсі: «3D Полиця» (шапка, підвал, заголовки вкладок); 3dshelf.com.ua лише адреса (ніки Instagram і TikTok: 3dshelf.shop).
 - Каталог: Astro content collection `products`, товари це Markdown-файли в `src/content/products/`.
 - Адмінка товарів: Decap CMS (`public/admin/`), вхід через Netlify Identity + Git Gateway.
 - Замовлення: серверні функції Netlify (`netlify/functions/`), повідомлення йдуть власниці в Telegram.
@@ -17,11 +19,12 @@
 
 ```
 src/
-  pages/            index, catalog/, product/[id], cart, checkout, privacy, products.json.ts
-  components/       Header, Footer, CartLink, AddToCart, ProductCard, CategoryFilter
+  pages/            index, catalog/, product/[id], cart, checkout, delivery, returns, faq, contacts, privacy,
+                    products.json.ts, sitemap.xml.ts, robots.txt.ts
+  components/       Header, Footer, CartLink, AddToCart, ProductCard, CategoryFilter, SocialIcon
   layouts/Layout.astro
   content/products/ товари (.md) + src/content.config.ts (схема)
-  data/site.ts      ніки Telegram/TikTok/Instagram, список категорій, imgSrc(), productsCount()
+  data/site.ts      SITE (ніки, Viber, місто), SOCIALS, TERMS (строки відправки, днів на повернення), категорії, imgSrc()
   scripts/cart.ts   кошик у localStorage (ключ 3dshelf-cart)
   styles/global.css
 netlify/functions/  order.ts (/api/order), np.ts (/api/np), publish.ts (кнопка публікації в адмінці)
@@ -48,10 +51,12 @@ netlify.toml
 
 ## Як працює замовлення
 
+Умови магазину: доставка Новою поштою або Укрпоштою (платить покупець), оплата накладеним платежем або на картку (реквізити в Telegram/Viber), повернення 14 днів (крім виготовленого на замовлення без браку), м. Кременчук, без самовивозу. Телефон показуємо лише кнопкою Viber, номер текстом не виводимо.
+
 1. Кошик живе в браузері (`src/scripts/cart.ts`), клієнт оформлює замовлення як гість на `/checkout` (без реєстрації).
 2. Форма шле POST на `/api/order` (`netlify/functions/order.ts`).
-3. Функція перевіряє дані (імена, телефон +380…, місто, відділення, згода), перераховує суму за `/products.json` (ціні від клієнта не довіряємо), має пастку для ботів і перевірку origin, потім шле повідомлення в Telegram.
-4. Власниця вручну створює накладну Нової пошти.
+3. Функція перевіряє дані (імена, телефон +380…, перевізник: Нова пошта — місто й відділення, Укрпошта — місто й індекс із 5 цифр; згода), перераховує суму за `/products.json` (ціні від клієнта не довіряємо), має пастку для ботів і перевірку origin, потім шле повідомлення в Telegram.
+4. Власниця вручну створює накладну Нової пошти чи Укрпошти.
 
 Індивідуальний друк за власною моделлю: тільки через Telegram (кнопка на головній), завантаження файлів на сайті немає навмисно.
 
@@ -74,9 +79,9 @@ netlify.toml
 1. Перевірити нове поле фото (обрізка 3:4) з телефона на справжньому сайті.
 2. Замінити три тестові товари (`dragon-01`, `pen-holder-01`, `castle-01`) на реальні, з фото (можна прямо з телефона, стискання автоматичне).
 3. У `src/data/site.ts` перевірити, що вписані справжні ніки Telegram і TikTok (колись там стояли заготовки `YOUR_...`).
-4. Підключити домен `3dshelf.shop`.
-5. Сторінки «Доставка й оплата», «Повернення й обмін», FAQ, контакти.
-6. Прев'ю посилання (OG-картинка), опис для Google, чистий логотип у високій якості (зараз значок із дракончиком вирізаний з фото і трохи розмитий).
+4. Домен `3dshelf.com.ua`: NS змінено 07.12.2026, чекаємо DNS і сертифікат HTTPS у Netlify. Після цього: опублікувати накопичені зміни, перевірити /admin на новій адресі, додати домен у Turnstile і Google Search Console.
+5. ~~Сторінки «Доставка й оплата», «Повернення й обмін», FAQ, контакти~~ (зроблено).
+6. ~~Прев'ю посилання, опис для Google, значок сайту~~ (зроблено). Лишилось: за бажанням дракончик у високій якості від дизайнера (зараз вирізаний з фото і трохи розмитий); додати сайт у Google Search Console і надіслати `/sitemap.xml`.
 7. Захист форми: Cloudflare Turnstile, обмеження частоти запитів.
 8. Перед справжніми продажами: ФОП, публічна оферта, перевірка тексту `/privacy` (зараз лише заготовка).
 9. Пізніше: замовлення в MongoDB + кабінет власниці, автоматичні накладні НП.

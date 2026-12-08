@@ -2,7 +2,24 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-const { title = '3D Полиця | вироби, надруковані на 3D-принтері', description = 'Яскравий декор, іграшки та органайзери, надруковані на 3D-принтері.' } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // картинка для прев'ю посилання (1200×630); за замовчуванням /images/og.jpg
+  type?: 'website' | 'product';
+  noindex?: boolean; // не показувати сторінку в Google (кошик, оформлення)
+}
+const {
+  title = '3D Полиця | вироби, надруковані на 3D-принтері',
+  description = 'Іграшки, декор, органайзери, брелоки й клікери, надруковані на 3D-принтері. Друк за вашою моделлю. Доставка Новою поштою по Україні.',
+  image = '/images/og.jpg',
+  type = 'website',
+  noindex = false,
+} = Astro.props;
+// Повні адреси (з https://…) для прев'ю в Telegram, Instagram, Viber, Facebook
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // без «/» у кінці, як у посиланнях на сайті
+const pageUrl = new URL(path, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
 ---
 <!doctype html>
 <html lang="uk">
@@ -11,7 +28,21 @@ const { title = '3D Полиця | вироби, надруковані на 3D-
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
-    <link rel="icon" href="/images/badge.png" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#FBF4E8" />
+    <!-- Прев'ю посилання -->
+    <meta property="og:site_name" content="3D Полиця" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
