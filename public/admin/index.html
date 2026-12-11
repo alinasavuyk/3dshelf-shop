@@ -33,6 +33,34 @@
       .pw-bar button{flex:1;min-height:48px;border:0;border-radius:999px;background:#333;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
       .pw-bar .pw-rot{flex:none;width:56px;font-size:22px}
       .pw-bar .pw-ok{background:#FFD23F;color:#1F2340}
+
+      /* Адмінка на телефоні. Decap не має мобільної версії, тому підлаштовуємо його блоки
+         за назвами класів (вони містять імена компонентів, напр. css-xxxx-EditorContainer). */
+      #publish-site.hidden{display:none!important}
+      @media (max-width: 799px){
+        body{padding-bottom:84px!important}
+        #publish-site{left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;justify-content:center!important;padding:14px 18px!important;font-size:16px!important}
+        /* Вікно товару: Decap тримає мінімум 800px, прибираємо */
+        [class*="-EditorContainer"]{min-width:0!important;padding-top:118px!important}
+        [class*="-EditorContainer"] > [class*="-Editor"]{height:100%!important}
+        /* Верхня панель у два рядки: «назад» і профіль, нижче статус і «Видалити» */
+        [class*="-ToolbarContainer"]{flex-wrap:wrap!important;height:118px!important;align-content:flex-start!important;min-width:0!important;width:100%!important}
+        [class*="-ToolbarContainer"] > *{height:auto!important;min-height:56px!important;align-items:center!important}
+        [class*="-ToolbarSectionBackLink"]{flex:1 1 auto!important;padding:8px 12px!important;border-right:0!important}
+        [class*="-ToolbarSectionMeta"]{padding:0 8px!important;border-left:0!important}
+        [class*="-ToolbarSectionMain"]{order:3!important;flex:1 1 100%!important;padding:8px 12px!important;border-top:1px solid #dfdfe3!important;justify-content:flex-start!important}
+        [class*="-ToolbarSubSectionFirst"]{flex-wrap:wrap!important;gap:8px!important}
+        [class*="-ToolbarSubSectionLast"]{display:none!important}
+        [class*="-ToolbarButton"],[class*="-ToolbarDropdown"] button,[class*="-DeleteButton"]{min-height:44px!important;font-size:15px!important;margin:0!important}
+        [class*="-ControlPaneContainer"]{padding:0 12px!important}
+        [class*="-Editor"] form,[class*="-ControlPaneContainer"] > div{max-width:100%!important}
+        /* Шрифт полів не менше 16px, щоб телефон не збільшував сторінку при натисканні */
+        input,textarea,select{font-size:16px!important}
+        /* Список товарів */
+        [class*="-CollectionContainer"]{margin:56px 8px 0!important;padding:0!important}
+        [class*="-CollectionTopContainer"]{padding:14px 16px!important}
+        [class*="-ListCard"] a,[class*="-ListCardLink"]{padding:16px!important}
+      }
     </style>
   </head>
   <body>
@@ -52,7 +80,12 @@
         id.on('login', show);
         id.on('logout', function () { show(null); });
 
-        var reset = function () { setTimeout(function () { btn.className = ''; btn.textContent = label; btn.disabled = false; }, 6000); };
+        // Під час редагування товару кнопка ховається, щоб не закривала поля й кнопки Decap
+        var onRoute = function () { btn.classList.toggle('hidden', /\/(entries|new)(\/|$|\?)/.test(location.hash)); };
+        window.addEventListener('hashchange', onRoute);
+        onRoute();
+
+        var reset = function () { setTimeout(function () { btn.className = ''; btn.textContent = label; btn.disabled = false; onRoute(); }, 6000); };
 
         btn.addEventListener('click', async function () {
           if (!confirm('Опублікувати всі збережені зміни на сайті?\n\nЦе одна публікація Netlify (15 кредитів). Сайт оновиться за 1–3 хвилини.')) return;

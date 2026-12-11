@@ -27,6 +27,9 @@ collections:
     slug: '{{sku}}'
     identifier_field: title
     summary: '{{title}} · {{price}} грн'
+    # Прев'ю справа вимкнене: воно показує лише сирі поля й на телефоні виштовхує форму за екран
+    editor:
+      preview: false
     fields:
       - label: Код товару (латиницею, після створення не змінювати)
         name: sku
@@ -67,6 +70,7 @@ collections:
         name: images
         widget: list
         required: false
+        collapsed: false
         hint: "Кожне фото окремо: «Додати фото», потім «Обрати з галереї» або «Сфотографувати» (на телефоні). Відкриється рамка: рухайте фото пальцем і масштабуйте двома пальцями, потім «Готово». Порядок змінюється перетягуванням. Перше фото головне, друге показується в каталозі при наведенні."
         field: { label: Фото, name: image, widget: photo }
       - { label: Є в наявності, name: inStock, widget: boolean, default: true }
