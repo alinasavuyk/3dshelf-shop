@@ -1,6 +1,6 @@
 ---
-sku: cat-grey-1
 title: Котик із зірочкою
+sku: cat-grey-1
 category: decor
 price: 350
 description: ​Створіть атмосферу свята й новорічного настрою з котиком із
@@ -8,9 +8,11 @@ description: ​Створіть атмосферу свята й новоріч
 size: 14 см
 material: Pla
 colors:
-  - name: Сірий
-images:
-  - https://res.cloudinary.com/te4ac0kn/image/upload/v1796720382/tamfggaseoswb7n5yvzy.jpg
+  - photo: https://res.cloudinary.com/te4ac0kn/image/upload/v1797259503/gumoureqz6a0cvajsr6r.jpg
+    name: Сірий
+  - name: Білий
+    photo: https://res.cloudinary.com/te4ac0kn/image/upload/v1797260286/ym1psiqzo6nwd6fvf4nm.jpg
+images: []
 inStock: true
 featured: true
 ---
