@@ -1,0 +1,138 @@
+// Поле «Код товару» в адмінці: код сам робиться з назви латиницею («Котик-неваляшка» → kotyk-nevaliashka).
+// Код стає адресою сторінки (/product/kotyk-nevaliashka) і назвою файлу товару, тому:
+//  - у новому товарі він заповнюється сам, поки власниця пише назву; його можна підправити вручну;
+//  - якщо такий код уже є на сайті, додається номер: kotyk-nevaliashka-2;
+//  - після першого збереження поле лише показує код і більше не змінюється.
+(function () {
+  // Офіційна українська транслітерація (постанова КМУ № 55 від 27.01.2010)
+  var MAP = {
+    а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i',
+    к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts',
+    ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia',
+    // інколи в назвах трапляються російські літери
+    ё: 'e', ъ: '', ы: 'y', э: 'e',
+  };
+  // На початку слова є, ї, й, ю, я пишуться інакше
+  var FIRST = { є: 'ye', ї: 'yi', й: 'y', ю: 'yu', я: 'ya' };
+  var MAX = 60; // довгі назви обрізаємо по слову, щоб адреса не була кілометровою
+
+  function translit(text) {
+    var s = String(text || '').toLowerCase().replace(/[’'ʼ`]/g, '').replace(/зг/g, 'zgh');
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      var start = i === 0 || !/[a-zа-яґєіїё]/.test(s[i - 1]);
+      if (start && FIRST[ch]) out += FIRST[ch];
+      else if (MAP[ch] !== undefined) out += MAP[ch];
+      else if (/[a-z0-9]/.test(ch)) out += ch;
+      else out += '-';
+    }
+    out = out.replace(/-+/g, '-').replace(/^-|-$/g, '');
+    if (out.length > MAX) out = out.slice(0, MAX).replace(/-[^-]*$/, '');
+    return out;
+  }
+
+  // Коди товарів, які вже є на сайті (щоб не повторитися)
+  var taken = null;
+  function loadTaken() {
+    if (taken) return taken;
+    taken = fetch('/products.json', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (list) { return list.map(function (p) { return p.id; }); })
+      .catch(function () { return []; });
+    return taken;
+  }
+
+  function unique(base, ids) {
+    if (!base || ids.indexOf(base) === -1) return base;
+    for (var n = 2; ; n++) if (ids.indexOf(base + '-' + n) === -1) return base + '-' + n;
+  }
+
+  var SkuControl = createClass({
+    getInitialState: function () { return { ids: [], manual: false }; },
+    isNew: function () {
+      var e = this.props.entry;
+      return !!(this.props.isNewEntry || (e && e.get('newRecord')));
+    },
+    title: function () {
+      if (this.liveTitle != null) return this.liveTitle;
+      var e = this.props.entry;
+      return (e && e.getIn(['data', 'title'])) || '';
+    },
+    auto: function () { return unique(translit(this.title()), this.state.ids); },
+    componentDidMount: function () {
+      var self = this;
+      if (!this.isNew()) return;
+      // Decap не перемальовує це поле, коли змінюється інше, тому слухаємо введення в полі «Назва» самі
+      this.onTitle = function (e) {
+        var t = e.target;
+        if (t && t.id && t.id.indexOf('title-field') === 0) { self.liveTitle = t.value; self.sync(); self.forceUpdate(); }
+      };
+      document.addEventListener('input', this.onTitle, true);
+      // Якщо код уже був (наприклад, чернетку відкрили знову) і він не з назви, вважаємо його ручним
+      if (this.props.value && this.props.value !== translit(this.title())) this.setState({ manual: true });
+      loadTaken().then(function (ids) { self.setState({ ids: ids }, function () { self.sync(); }); });
+    },
+    componentWillUnmount: function () {
+      if (this.onTitle) document.removeEventListener('input', this.onTitle, true);
+    },
+    componentDidUpdate: function () { this.sync(); },
+    // Поки код не правили вручну, він іде слідом за назвою
+    sync: function () {
+      if (!this.isNew() || this.state.manual) return;
+      var v = this.auto();
+      if (v !== (this.props.value || '')) this.props.onChange(v);
+    },
+    onInput: function (e) {
+      var v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+      this.setState({ manual: true });
+      this.props.onChange(v);
+    },
+    // Decap викликає це перед збереженням
+    isValid: function () {
+      var v = this.props.value || '';
+      if (this.isNew() && v && this.state.ids.indexOf(v) !== -1) return { error: { message: 'Такий код товару вже є на сайті' } };
+      return true;
+    },
+    reset: function () {
+      var self = this;
+      this.setState({ manual: false }, function () { self.sync(); });
+    },
+    render: function () {
+      var v = this.props.value || '';
+      var url = '3dshelf.com.ua/product/' + (v || '…');
+      if (!this.isNew()) {
+        return h('div', { id: this.props.forID, className: this.props.classNameWrapper + ' sku-locked' },
+          h('strong', null, v || '—'),
+          h('div', { className: 'sku-note' }, '🔒 Адреса сторінки: ' + url + '. Код не змінюється після створення.'));
+      }
+      var dup = v && this.state.manual && this.state.ids.indexOf(v) !== -1;
+      return h('div', null,
+        h('input', {
+          id: this.props.forID,
+          className: this.props.classNameWrapper,
+          type: 'text',
+          value: v,
+          placeholder: 'Заповниться сам, коли напишете назву',
+          autoCapitalize: 'off',
+          autoCorrect: 'off',
+          spellCheck: false,
+          onChange: this.onInput,
+          onFocus: this.props.setActiveStyle,
+          onBlur: this.props.setInactiveStyle,
+        }),
+        h('div', { className: 'sku-note' },
+          dup ? h('span', { className: 'sku-err' }, '✕ Такий код уже є на сайті, змініть його. ') : null,
+          'Адреса сторінки: ' + url + '. ',
+          this.state.manual && this.title()
+            ? h('button', { type: 'button', className: 'sku-reset', onClick: this.reset }, '↺ Зробити з назви')
+            : null));
+    },
+  });
+
+  var SkuPreview = createClass({
+    render: function () { return h('code', null, this.props.value || ''); },
+  });
+
+  CMS.registerWidget('sku', SkuControl, SkuPreview);
+})();

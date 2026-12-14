@@ -1,19 +1,38 @@
 ---
-// Блок «Додати в кошик»: вибір кольору (кнопками), кількість (− 1 +) і кнопка.
-const { id, colors = [] } = Astro.props;
+// Блок «Додати в кошик»: вибір кольору (кнопками), персоналізація (ім'я, дата), кількість (− 1 +) і кнопка.
+// colorPhoto: номер фото в галереї для кольору; натискання на колір гортає галерею до цього фото.
+import type { Personal } from '../scripts/cart';
+interface Props { id: string; colors?: string[]; colorPhoto?: Record<string, number>; personal?: Personal }
+const { id, colors = [], colorPhoto = {}, personal = null } = Astro.props;
 ---
 <div class="atc" data-id={id} data-single-color={colors.length === 1 ? colors[0] : undefined}>
   {colors.length > 1 && (
     <fieldset class="colors">
       <legend>Колір</legend>
       <div class="color-opts">
-        {colors.map((c: string, i: number) => (
+        {colors.map((c, i) => (
           <label class="color-opt">
-            <input type="radio" name={`color-${id}`} value={c} checked={i === 0} />
+            <input type="radio" name={`color-${id}`} value={c} checked={i === 0} data-photo={colorPhoto[c]} />
             <span>{c}</span>
           </label>
         ))}
       </div>
+    </fieldset>
+  )}
+  {personal && (
+    <fieldset class="personal">
+      <legend>Персоналізація{personal.price > 0 && <span class="extra"> +{personal.price} грн</span>}</legend>
+      {personal.name && (
+        <label>Ім'я <small>(до {personal.nameMax} літер)</small>
+          <input class="p-name" type="text" maxlength={personal.nameMax} autocomplete="off" placeholder="Наприклад, Соломія" />
+        </label>
+      )}
+      {personal.date && (
+        <label>Дата <small>(наприклад, дата народження)</small>
+          <input class="p-date" type="date" min="1950-01-01" max="2100-12-31" />
+        </label>
+      )}
+      <small class="p-note">Необов'язково. {personal.price > 0 ? `Якщо вписати, до ціни додається ${personal.price} грн.` : ''} Іменні вироби друкуємо під замовлення.</small>
     </fieldset>
   )}
   <div class="buy-row">
@@ -36,6 +55,13 @@ const { id, colors = [] } = Astro.props;
   .color-opt input:checked + span{background:var(--ink);color:#fff}
   .color-opt input:focus-visible + span{outline:3px solid var(--purple);outline-offset:2px}
 
+  .personal{border:2px dashed var(--ink);border-radius:18px;margin:0;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px}
+  .personal legend{font-weight:800;padding:0 6px}
+  .personal .extra{color:#D6246E}
+  .personal label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+  .personal small{font-weight:600;opacity:.7}
+  .personal input{min-height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  .personal .p-note{font-size:13px}
   .buy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .qty{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:999px;background:#fff;height:50px}
   .q-btn{width:46px;height:100%;border:0;background:none;font-size:22px;font-weight:800;cursor:pointer;color:var(--ink);font-family:inherit}
@@ -67,9 +93,16 @@ const { id, colors = [] } = Astro.props;
     qtyEl.addEventListener('change', () => setQty(Number(qtyEl.value)));
     setQty(1);
 
+    // Колір із власним фото: гортаємо галерею до нього
+    root.querySelectorAll<HTMLInputElement>('input[type=radio][data-photo]').forEach((r) =>
+      r.addEventListener('change', () => document.dispatchEvent(new CustomEvent('gallery:go', { detail: Number(r.dataset.photo) }))),
+    );
+
     btn.addEventListener('click', () => {
       const color = root.querySelector<HTMLInputElement>('input[type=radio]:checked')?.value ?? root.dataset.singleColor;
-      addToCart(root.dataset.id!, clamp(Number(qtyEl.value)), color || undefined);
+      const name = root.querySelector<HTMLInputElement>('.p-name')?.value.trim() || undefined;
+      const date = root.querySelector<HTMLInputElement>('.p-date')?.value || undefined;
+      addToCart(root.dataset.id!, clamp(Number(qtyEl.value)), color || undefined, { name, date });
       msg.innerHTML = 'Додано в кошик. <a href="/cart"><u>Перейти до кошика</u></a>';
       root.dispatchEvent(new CustomEvent('atc:added', { bubbles: true }));
     });

@@ -8,7 +8,7 @@ description: ​Створіть атмосферу свята й новоріч
 size: 14 см
 material: Pla
 colors:
-  - Сірий
+  - name: Сірий
 images:
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1796720382/tamfggaseoswb7n5yvzy.jpg
 inStock: true

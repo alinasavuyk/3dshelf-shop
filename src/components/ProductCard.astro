@@ -13,7 +13,9 @@ const d = product.data;
 const cat = categoryBySlug(d.category);
 const [img, img2] = d.images;
 const href = `/product/${product.id}`;
-const needsColor = d.colors.length > 1;
+// кілька кольорів або персоналізація: кнопка-кошик веде на сторінку товару, щоб обрати
+const needsChoice = d.colors.length > 1 || !!d.personal;
+const chooseLabel = d.colors.length > 1 ? "Обрати колір" : "Вписати ім'я";
 ---
 <article class="pcard">
   <div class="media" style={`background:${cat?.bg ?? '#eee'}`}>
@@ -32,8 +34,8 @@ const needsColor = d.colors.length > 1;
     <h3 class="name"><a class="stretch" href={href}>{d.title}</a></h3>
     <div class="bottom">
       <span class="price">{d.price} <small>грн</small></span>
-      {needsColor ? (
-        <a class="quick" href={href} aria-label={`Обрати колір: ${d.title}`} title="Обрати колір">
+      {needsChoice ? (
+        <a class="quick" href={href} aria-label={`${chooseLabel}: ${d.title}`} title={chooseLabel}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="10" cy="20" r="1.6" fill="currentColor" /><circle cx="17" cy="20" r="1.6" fill="currentColor" /></svg>
         </a>
       ) : (

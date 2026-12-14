@@ -114,12 +114,12 @@ const jsonLd = {
           {d.colors.length === 1 && <><dt>Колір</dt><dd>{d.colors[0]}</dd></>}
           <dt>Наявність</dt><dd>{d.inStock ? 'Є в наявності' : 'Друкуємо під замовлення'}</dd>
         </dl>
-        <AddToCart id={product.id} colors={d.colors} />
+        <AddToCart id={product.id} colors={d.colors} colorPhoto={d.colorPhoto} personal={d.personal} />
         <ul class="perks">
           <li><span aria-hidden="true">⏱</span>Відправка {d.inStock ? `за ${TERMS.shipInStock}` : `за ${TERMS.shipToOrder} (друкуємо для вас)`}</li>
           <li><span aria-hidden="true">🚚</span><a href="/delivery">Нова пошта та Укрпошта</a></li>
           <li><span aria-hidden="true">💳</span>Оплата при отриманні або на картку</li>
-          <li><span aria-hidden="true">↩</span><a href="/returns">{TERMS.returnDays} днів на повернення</a></li>
+          <li><span aria-hidden="true">↩</span><a href="/returns">{TERMS.returnDays} днів на повернення</a>{d.personal && ' (іменні вироби без браку не повертаються)'}</li>
         </ul>
         <a class="ask" href={orderUrl} target="_blank" rel="noopener noreferrer">Запитати про товар у Telegram</a>
       </div>
@@ -139,8 +139,8 @@ const jsonLd = {
       <span class="buybar-title">{d.title}</span>
       <strong>{d.price} грн</strong>
     </div>
-    <button class="btn btn-dark" type="button" tabindex="-1" data-buybar-btn data-choose={d.colors.length > 1 ? '1' : undefined}>
-      {d.colors.length > 1 ? 'Обрати колір' : 'Додати в кошик'}
+    <button class="btn btn-dark" type="button" tabindex="-1" data-buybar-btn data-choose={d.colors.length > 1 || d.personal ? '1' : undefined}>
+      {d.colors.length > 1 ? 'Обрати колір' : d.personal ? "Вписати ім'я" : 'Додати в кошик'}
     </button>
   </div>
 </Layout>
@@ -248,6 +248,11 @@ const jsonLd = {
     thumbs.forEach((t) => t.addEventListener('click', () => go(Number(t.dataset.thumb))));
     prev?.addEventListener('click', () => go(Math.max(0, current - 1)));
     next?.addEventListener('click', () => go(Math.min(total - 1, current + 1)));
+    // вибір кольору з власним фото (AddToCart) гортає галерею до цього фото
+    document.addEventListener('gallery:go', (e) => {
+      const i = (e as CustomEvent<number>).detail;
+      if (i >= 0 && i < total) go(i);
+    });
     update();
   });
 </script>

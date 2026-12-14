@@ -70,9 +70,11 @@ export default async (req: Request) => {
   if (!rawItems.length) return json({ error: 'Кошик порожній' }, 400);
 
   // Ціни беремо з каталогу на сервері, а не від клієнта
-  let catalog: Record<string, { title: string; price: number }> = {};
+  type Personal = { name: boolean; nameMax: number; date: boolean; price: number } | null;
+  type Item = { id: string; title: string; price: number; personal?: Personal };
+  let catalog: Record<string, Item> = {};
   try {
-    const list: { id: string; title: string; price: number }[] = await (await fetch(`${origin}/products.json`)).json();
+    const list: Item[] = await (await fetch(`${origin}/products.json`)).json();
     catalog = Object.fromEntries(list.map((p) => [p.id, p]));
   } catch {
     return json({ error: 'Тимчасова помилка, спробуйте пізніше' }, 502);
@@ -85,8 +87,25 @@ export default async (req: Request) => {
     const qty = Number(it?.qty);
     if (!p || !Number.isInteger(qty) || qty < 1 || qty > 20) return json({ error: 'Некоректний товар у кошику' }, 400);
     const color = clean(it?.color, 40);
-    total += p.price * qty;
-    lines.push(`• ${p.title}${color ? ` (${color})` : ''} × ${qty} = ${p.price * qty} грн`);
+    // Персоналізація: лише там, де товар її дозволяє; довжину й дату перевіряємо тут, а не в браузері
+    const pers = p.personal ?? null;
+    const name = pers?.name ? clean(it?.name, 60) : '';
+    if (name && [...name].length > pers!.nameMax) return json({ error: `Ім'я для «${p.title}» задовге: до ${pers!.nameMax} літер` }, 400);
+    let date = '';
+    if (pers?.date && it?.date) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(it.date));
+      const dt = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+      if (!m || !dt || dt.getUTCDate() !== +m[3] || +m[1] < 1950 || +m[1] > 2100) return json({ error: `Некоректна дата для «${p.title}»` }, 400);
+      date = `${m[3]}.${m[2]}.${m[1]}`;
+    }
+    const extra = pers && (name || date) ? pers.price : 0;
+    const unit = p.price + extra;
+    total += unit * qty;
+    lines.push(`• ${p.title}${color ? ` (${color})` : ''} × ${qty} = ${unit * qty} грн`);
+    if (name || date) {
+      const parts = [name && `Ім'я: ${name}`, date && `Дата: ${date}`].filter(Boolean).join(', ');
+      lines.push(`   ✏️ ${parts}${extra ? ` (+${extra} грн/шт. за персоналізацію)` : ''}`);
+    }
   }
 
   const orderId = `${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;

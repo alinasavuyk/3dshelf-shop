@@ -12,7 +12,7 @@ description: "​Милий та приємний на дотик брелок-�
   на ключі, рюкзак або сумку. "
 material: PLA
 colors:
-  - Рожевий
+  - name: Рожевий
 images:
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1796658566/wqthtztx9x3w1xujrovi.jpg
 inStock: true

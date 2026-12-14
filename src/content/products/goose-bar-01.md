@@ -30,7 +30,7 @@ description: >-
   ​
 material: PLA
 colors:
-  - Білий
+  - name: Білий
 images:
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1796719736/nbbtly88ggir0tpd5czj.jpg
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1796719776/hmft5y7k61jh1vsq7leo.jpg

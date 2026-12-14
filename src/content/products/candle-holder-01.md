@@ -37,7 +37,7 @@ description: >-
 size: 20 см
 material: PLA
 colors:
-  - Білий
+  - name: Білий
 images:
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1796720953/btxl9doptnwvtiwhz4qf.jpg
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1796720986/xxpb7a4xdw91qloha16v.jpg

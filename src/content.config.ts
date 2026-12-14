@@ -20,23 +20,54 @@ const paragraphs = z.string().transform((s) =>
     .join('\n'),
 );
 
+// Колір: у старих товарах просто назва («Білий»), у нових назва + необов'язкове фото цього кольору
+const color = z.union([line, z.object({ name: line, photo: z.string().nullish() })]);
+
+// Персоналізація (наприклад, ім'я й дата на органайзері). Усе вимкнене, якщо в товарі нічого не задано.
+const personalization = z.preprocess(
+  (v) => v ?? {},
+  z.object({
+    name: z.boolean().nullish().transform((v) => !!v), // покупець може вписати ім'я
+    nameMax: z.number().int().min(1).max(40).nullish().transform((v) => v ?? 10), // максимум літер
+    date: z.boolean().nullish().transform((v) => !!v), // покупець може вписати дату
+    price: z.number().int().min(0).nullish().transform((v) => v ?? 0), // доплата, грн, якщо вписали ім'я або дату
+  }),
+);
+
 const products = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/products' }),
-  schema: z.object({
-    sku: z.string().optional(),
-    title: line,
-    category, // головна категорія: шлях угорі сторінки товару, підпис на картці
-    // додаткові категорії, де товар теж показується (наприклад, клікер-брелок)
-    extraCategories: z.preprocess((v) => v ?? [], z.array(category)),
-    price: z.number(),
-    description: paragraphs,
-    size: line.optional(),
-    material: line.optional(),
-    colors: z.array(line).default([]),
-    images: z.array(z.string()).default([]),
-    inStock: z.boolean().default(true),
-    featured: z.boolean().default(false),
-  }),
+  schema: z
+    .object({
+      sku: z.string().optional(),
+      title: line,
+      category, // головна категорія: шлях угорі сторінки товару, підпис на картці
+      // додаткові категорії, де товар теж показується (наприклад, клікер-брелок)
+      extraCategories: z.preprocess((v) => v ?? [], z.array(category)),
+      price: z.number(),
+      description: paragraphs,
+      size: line.optional(),
+      material: line.optional(),
+      colors: z.preprocess((v) => v ?? [], z.array(color)),
+      images: z.preprocess((v) => v ?? [], z.array(z.string())),
+      inStock: z.boolean().default(true),
+      featured: z.boolean().default(false),
+      personalization,
+    })
+    .transform((d) => {
+      const list = d.colors.map((c) => (typeof c === 'string' ? { name: c, photo: null } : c)).filter((c) => c.name);
+      // Фото кольорів додаються в кінець галереї товару (якщо їх там ще немає),
+      // тож решта сайту (картка, галерея, кошик) працює з одним списком images
+      const images = [...d.images];
+      for (const c of list) if (c.photo && !images.includes(c.photo)) images.push(c.photo);
+      return {
+        ...d,
+        colors: list.map((c) => c.name),
+        // номер фото в галереї для кожного кольору (якщо в кольору є фото)
+        colorPhoto: Object.fromEntries(list.filter((c) => c.photo).map((c) => [c.name, images.indexOf(c.photo!)])) as Record<string, number>,
+        images,
+        personal: d.personalization.name || d.personalization.date ? d.personalization : null,
+      };
+    }),
 });
 
 export const collections = { products };

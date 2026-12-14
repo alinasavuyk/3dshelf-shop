@@ -17,6 +17,7 @@ import Layout from '../layouts/Layout.astro';
   :global(.row-item .info){grid-area:info;display:flex;flex-direction:column;gap:2px;min-width:0}
   :global(.row-item .t){font-weight:800;line-height:1.3}
   :global(.row-item .meta){font-size:14px;opacity:.75}
+  :global(.row-item .meta.personal){opacity:1;font-weight:700;color:#7C4DFF}
   :global(.row-item .ctrl){grid-area:ctrl;display:flex;align-items:center;justify-content:space-between;gap:12px}
   :global(.row-item .line){font-weight:900;font-size:18px;white-space:nowrap}
   :global(.qtybox){display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:999px;height:44px;background:#fff}
@@ -37,7 +38,7 @@ import Layout from '../layouts/Layout.astro';
   @media (max-width:599px){:global(.cart-go){align-self:stretch}}
 </style>
 <script>
-  import { getCart, saveCart, loadProducts } from '../scripts/cart';
+  import { getCart, saveCart, loadProducts, unitPrice, personalText } from '../scripts/cart';
   const root = document.getElementById('cart-root')!;
   const TRASH =
     '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -72,7 +73,8 @@ import Layout from '../layouts/Layout.astro';
     let total = 0;
     items.forEach((it, idx) => {
       const p = products[it.id];
-      total += p.price * it.qty;
+      const price = unitPrice(p, it);
+      total += price * it.qty;
       const update = (fn: (c: typeof items) => void) => {
         const c = getCart();
         fn(c);
@@ -84,9 +86,10 @@ import Layout from '../layouts/Layout.astro';
 
       const thumb = el('a', 'thumb') as HTMLAnchorElement;
       thumb.href = `/product/${it.id}`;
-      if (p.thumb) {
+      const thumbSrc = (it.color && p.colorThumbs?.[it.color]) || p.thumb;
+      if (thumbSrc) {
         const img = el('img') as HTMLImageElement;
-        img.src = p.thumb;
+        img.src = thumbSrc;
         img.alt = '';
         img.loading = 'lazy';
         thumb.append(img);
@@ -95,7 +98,10 @@ import Layout from '../layouts/Layout.astro';
       const info = el('div', 'info');
       const title = el('a', 't', p.title) as HTMLAnchorElement;
       title.href = `/product/${it.id}`;
-      info.append(title, el('span', 'meta', `${it.color ? it.color + ' · ' : ''}${p.price} грн / шт.`));
+      info.append(title);
+      const personal = personalText(it);
+      if (personal) info.append(el('span', 'meta personal', personal));
+      info.append(el('span', 'meta', `${it.color ? it.color + ' · ' : ''}${price} грн / шт.`));
 
       const ctrl = el('div', 'ctrl');
       const qty = el('div', 'qtybox');
@@ -118,7 +124,7 @@ import Layout from '../layouts/Layout.astro';
       rm.setAttribute('aria-label', `Видалити «${p.title}»`);
       rm.title = 'Видалити';
       rm.onclick = () => update((c) => c.splice(idx, 1));
-      right.append(el('span', 'line', `${p.price * it.qty} грн`), rm);
+      right.append(el('span', 'line', `${price * it.qty} грн`), rm);
 
       ctrl.append(qty, right);
       card.append(thumb, info, ctrl);
@@ -128,7 +134,7 @@ import Layout from '../layouts/Layout.astro';
     const sum = el('div', 'cart-total');
     sum.append(el('span', '', 'Разом:'), el('span', '', `${total} грн`));
     root.append(sum);
-    root.append(el('p', 'cart-note', 'Доставку Новою поштою оплачує отримувач за тарифами перевізника.'));
+    root.append(el('p', 'cart-note', 'Доставку Новою поштою чи Укрпоштою оплачує отримувач за тарифами перевізника.'));
     const go = el('a', 'btn btn-dark cart-go', 'Оформити замовлення') as HTMLAnchorElement;
     go.href = '/checkout';
     root.append(go);

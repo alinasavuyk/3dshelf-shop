@@ -31,12 +31,12 @@ collections:
     editor:
       preview: false
     fields:
-      - label: Код товару (латиницею, після створення не змінювати)
-        name: sku
-        widget: string
-        hint: 'Наприклад: dragon-02. Тільки малі латинські літери, цифри й дефіс.'
-        pattern: ['^[a-z0-9-]+$', 'Тільки малі латинські літери, цифри й дефіс']
       - { label: Назва, name: title, widget: string }
+      # Власне поле (public/admin/sku-widget.js): код сам робиться з назви латиницею, після збереження не змінюється
+      - label: Код товару (адреса сторінки)
+        name: sku
+        widget: sku
+        pattern: ['^[a-z0-9-]+$', 'Тільки малі латинські літери, цифри й дефіс']
       - label: Категорія (головна)
         name: category
         widget: select
@@ -61,10 +61,16 @@ collections:
       - { label: Розмір, name: size, widget: string, required: false }
       - { label: Матеріал, name: material, widget: string, required: false, default: PLA }
       - label: Кольори
+        label_singular: колір
         name: colors
         widget: list
         required: false
-        hint: 'Через кому: синій, червоний'
+        collapsed: false
+        summary: '{{fields.name}}'
+        hint: "Кожен колір окремо: «Додати колір». Фото кольору необов'язкове: якщо додати, то при виборі цього кольору на сайті показується його фото."
+        fields:
+          - { label: Назва кольору, name: name, widget: string }
+          - { label: Фото цього кольору, name: photo, widget: photo, required: false }
       - label: Фото
         label_singular: фото
         name: images
@@ -75,3 +81,16 @@ collections:
         field: { label: Фото, name: image, widget: photo }
       - { label: Є в наявності, name: inStock, widget: boolean, default: true }
       - { label: Показувати на головній, name: featured, widget: boolean, default: false }
+      # Персоналізація: поля «Ім'я» і «Дата» на сторінці товару (наприклад, органайзер для зубиків).
+      # Вимкнено, поки не ввімкнути хоча б один перемикач. Сервер рахує доплату й перевіряє довжину імені.
+      - label: Персоналізація (ім'я, дата)
+        name: personalization
+        widget: object
+        required: false
+        collapsed: true
+        hint: "Для іменних виробів. Покупець може (не мусить) вписати ім'я і/або дату, вони прийдуть у замовленні в Telegram."
+        fields:
+          - { label: "Покупець може вписати ім'я", name: name, widget: boolean, default: false, required: false }
+          - { label: "Максимум літер в імені", name: nameMax, widget: number, value_type: int, min: 1, max: 40, default: 10, required: false }
+          - { label: "Покупець може вписати дату", name: date, widget: boolean, default: false, required: false }
+          - { label: "Доплата, якщо вписали ім'я чи дату (грн)", name: price, widget: number, value_type: int, min: 0, default: 50, required: false }
