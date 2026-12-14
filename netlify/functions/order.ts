@@ -47,6 +47,25 @@ export default async (req: Request) => {
   if (carrier === 'ukrposhta' && !/^\d{5}$/.test(postIndex)) return json({ error: 'Вкажіть індекс відділення Укрпошти (5 цифр)' }, 400);
   if (body.consent !== true) return json({ error: 'Потрібна згода на обробку даних' }, 400);
 
+  // Cloudflare Turnstile: перевірка, що форму надіслала людина, а не бот.
+  // Без TURNSTILE_SECRET_KEY (наприклад, локально) перевірка пропускається.
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  if (turnstileSecret) {
+    const response = clean(body.turnstile, 2048);
+    if (!response) return json({ error: 'Підтвердьте, що ви не робот (віконце над кнопкою)' }, 400);
+    const form = new URLSearchParams({ secret: turnstileSecret, response });
+    const ip = req.headers.get('x-nf-client-connection-ip');
+    if (ip) form.set('remoteip', ip);
+    let ok = false;
+    try {
+      const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
+      ok = (await r.json()).success === true;
+    } catch {
+      return json({ error: 'Тимчасова помилка перевірки, спробуйте ще раз' }, 502);
+    }
+    if (!ok) return json({ error: 'Перевірка «я не робот» не пройшла, спробуйте ще раз' }, 403);
+  }
+
   const rawItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
   if (!rawItems.length) return json({ error: 'Кошик порожній' }, 400);
 
@@ -98,4 +117,8 @@ export default async (req: Request) => {
   return json({ ok: true, orderId });
 };
 
-export const config = { path: '/api/order' };
+export const config = {
+  path: '/api/order',
+  // Обмеження частоти: не більше 5 спроб за хвилину з однієї IP-адреси, далі Netlify відповідає 429
+  rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

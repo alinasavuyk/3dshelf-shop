@@ -38,4 +38,8 @@ export default async (req: Request) => {
   return json([]);
 };
 
-export const config = { path: '/api/np' };
+export const config = {
+  path: '/api/np',
+  // Підказки викликаються під час набору тексту, тому ліміт щедріший: 60 запитів за хвилину з однієї IP
+  rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

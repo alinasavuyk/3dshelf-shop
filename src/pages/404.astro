@@ -1,0 +1,51 @@
+---
+// Сторінка «не знайдено». Netlify сам показує dist/404.html для будь-якої неіснуючої адреси.
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { CATEGORIES } from '../data/site';
+
+const all = await getCollection('products');
+const featured = all.filter((p) => p.data.featured);
+const popular = (featured.length ? featured : all).slice(0, 4);
+---
+<Layout title="Сторінку не знайдено | 3D Полиця" noindex>
+  <section class="container section nf">
+    <img class="mascot" src="/images/badge.png" alt="" width="184" height="104" />
+    <p class="code" aria-hidden="true">404</p>
+    <h1>Такої сторінки немає</h1>
+    <p class="lead">Можливо, товар уже розпродано або в адресі закралася помилка. Зазирніть у каталог: там багато всього цікавого.</p>
+    <div class="actions">
+      <a class="btn btn-dark" href="/catalog">До каталогу</a>
+      <a class="btn" href="/">На головну</a>
+    </div>
+    <nav class="cats" aria-label="Категорії">
+      {CATEGORIES.map((c) => <a class="chip" href={`/catalog/${c.slug}`} style={`background:${c.bg}`}>{c.name}</a>)}
+    </nav>
+  </section>
+  {popular.length > 0 && (
+    <section class="container section">
+      <h2>Популярне</h2>
+      <div class="products">
+        {popular.map((p) => <ProductCard product={p} />)}
+      </div>
+    </section>
+  )}
+</Layout>
+<style>
+  .nf{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+  /* у badge.png світлий фон, тому показуємо його як наліпку */
+  .mascot{width:150px;height:auto;border-radius:22px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg)}
+  .nf + .section{padding-top:0}
+  .code{font-size:clamp(72px,16vw,140px);font-weight:900;line-height:1;margin:0;background:linear-gradient(90deg,#2F7BFF,#7C4DFF,#FF4F9A,#FF8A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{font-size:clamp(26px,5vw,40px)}
+  .lead{max-width:520px;opacity:.8;margin:0}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;max-width:640px}
+  .chip{padding:8px 16px;border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:15px}
+  h2{font-size:clamp(24px,4vw,34px);margin-bottom:18px}
+  @media (max-width:599px){
+    .actions{width:100%;flex-direction:column}
+    .actions .btn{width:100%}
+  }
+</style>

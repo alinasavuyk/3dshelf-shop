@@ -6,6 +6,12 @@ export const SITE = {
   instagram: '3dshelf.shop', // нік без @; якщо порожньо, іконка не показується
   viber: '+380956383647', // номер для кнопки Viber (сам номер на сайті текстом не показується)
   city: 'Кременчук',
+  // Cloudflare Web Analytics (статистика відвідувань, без cookies). Токен не секретний: він видно в коді сторінки.
+  // Кабінет: dash.cloudflare.com → Analytics & Logs → Web Analytics. Порожньо = статистика вимкнена.
+  cfAnalytics: 'ab1ce78568114ef7a0a4958961dea423',
+  // Cloudflare Turnstile (захист форми замовлення від ботів): Site Key, він публічний. Secret Key лише в Netlify (TURNSTILE_SECRET_KEY).
+  // Порожньо = віконце не показується.
+  turnstileSiteKey: '0x4AAAAAAGvE0dfvLTzSHHo6',
 };
 
 export const viberUrl = (phone: string) => `viber://chat?number=${encodeURIComponent(phone)}`;

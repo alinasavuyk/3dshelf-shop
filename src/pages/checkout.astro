@@ -1,5 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+// Turnstile: на сайті справжній ключ, під час npm run dev тестовий ключ Cloudflare (завжди пропускає)
+const turnstileKey = import.meta.env.PROD ? SITE.turnstileSiteKey : '1x00000000000000000000AA';
 ---
 <Layout title="Оформлення замовлення | 3D Полиця" noindex>
   <section class="container section">
@@ -55,6 +58,12 @@ import Layout from '../layouts/Layout.astro';
         <label>Коментар до замовлення<textarea name="comment" rows="3" maxlength="500"></textarea></label>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <label class="check"><input type="checkbox" name="consent" required /><span>Погоджуюсь на обробку моїх даних для виконання замовлення (<a href="/privacy" target="_blank"><u>докладніше</u></a>)</span></label>
+        {turnstileKey && (
+          <>
+            <div class="cf-turnstile" data-sitekey={turnstileKey} data-language="uk" data-size="flexible" data-theme="light"></div>
+            <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+          </>
+        )}
         <button class="btn btn-dark" type="submit" id="submit">Оформити замовлення</button>
         <p id="status" role="status" aria-live="polite"></p>
       </form>
@@ -95,6 +104,7 @@ import Layout from '../layouts/Layout.astro';
   .opts li{padding:10px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
   .opts li:hover,.opts li[aria-selected=true]{background:#FFE3CF}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .cf-turnstile{min-height:65px}
   #status{font-weight:700;min-height:1.4em}
   @media (max-width:899px){.wrap{grid-template-columns:1fr}}
   @media (max-width:599px){#submit{width:100%}}
@@ -219,12 +229,15 @@ import Layout from '../layouts/Layout.astro';
       items: getCart(),
       consent: fd.get('consent') === 'on',
       website: String(fd.get('website') ?? ''),
+      // відповідь віконця «я не робот» (Turnstile сам додає це поле у форму)
+      turnstile: String(fd.get('cf-turnstile-response') ?? ''),
     };
     submit.disabled = true;
     status.textContent = 'Відправляємо…';
     try {
       const res = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 429) throw new Error('Забагато спроб. Зачекайте хвилину й спробуйте ще раз.');
       if (!res.ok) throw new Error(data.error || 'Не вдалося оформити замовлення');
       saveCart([]);
       form.replaceChildren();
@@ -237,6 +250,8 @@ import Layout from '../layouts/Layout.astro';
     } catch (err: any) {
       status.textContent = err.message || 'Помилка. Спробуйте ще раз або напишіть нам у Telegram.';
       submit.disabled = false;
+      // відповідь Turnstile одноразова: після невдалої спроби просимо нову
+      (window as any).turnstile?.reset();
     }
   });
 </script>

@@ -13,6 +13,7 @@
 - Адмінка товарів: Decap CMS (`public/admin/`), вхід через Netlify Identity + Git Gateway.
 - Замовлення: серверні функції Netlify (`netlify/functions/`), повідомлення йдуть власниці в Telegram.
 - Нова пошта: підказки міст і відділень через функцію `/api/np`.
+- Статистика відвідувань: Cloudflare Web Analytics (без cookies), токен у `SITE.cfAnalytics` (`src/data/site.ts`), код у `Layout.astro` лише в збірці (`import.meta.env.PROD`). Кабінет: dash.cloudflare.com → Analytics & Logs → Web Analytics. Сторінка 404: `src/pages/404.astro`.
 - Фото товарів: власне поле адмінки `photo` (`public/admin/photo-widget.js` + Cropper.js з CDN): власниця обирає фото, обрізає в рамці 3:4, браузер зменшує до 1200×1600 JPEG і вантажить у Cloudinary (cloud `te4ac0kn`, unsigned upload preset `shop_products`, папка `3dshelf/products`). У товар зберігається повна адреса Cloudinary. Сайт додає до адреси стискання (`f_auto,q_auto`, розмір). Старі фото з самого сайту стискає Netlify Image CDN (`/.netlify/images`).
 
 ## Структура
@@ -43,7 +44,7 @@ netlify.toml
 
 ## Секрети (ВАЖЛИВО)
 
-- Змінні середовища: `NOVAPOSHTA_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `BUILD_HOOK_URL` (адреса Build hook, працює як пароль: не показувати в чаті й не вставляти в код).
+- Змінні середовища: `NOVAPOSHTA_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `BUILD_HOOK_URL` (адреса Build hook, працює як пароль: не показувати в чаті й не вставляти в код), `TURNSTILE_SECRET_KEY` (Secret Key Cloudflare Turnstile; без нього сервер не перевіряє «я не робот»). Turnstile Site Key публічний, він у `SITE.turnstileSiteKey`.
 - Cloudinary API Secret ніде не потрібен і ніколи не вписується в код чи конфіг.
 - Локально вони в `.env` (він має бути в `.gitignore`), на Netlify в Site configuration, Environment variables.
 - Ніколи не читай, не показуй, не виводи в чат і не коміть значення з `.env`. Не вставляй ключі в код. Якщо ключ потрапив у чат чи в git, його треба перевипустити.
@@ -82,7 +83,7 @@ netlify.toml
 4. ~~Домен `3dshelf.com.ua`~~ (працює з 08.12.2026, HTTPS є). Лишилось: додати домен у Turnstile і Google Search Console.
 5. ~~Сторінки «Доставка й оплата», «Повернення й обмін», FAQ, контакти~~ (зроблено).
 6. ~~Прев'ю посилання, опис для Google, значок сайту~~ (зроблено). Лишилось: за бажанням дракончик у високій якості від дизайнера (зараз вирізаний з фото і трохи розмитий); додати сайт у Google Search Console і надіслати `/sitemap.xml`.
-7. Захист форми: Cloudflare Turnstile, обмеження частоти запитів.
+7. Захист форми: код готовий (Turnstile у `checkout.astro` і `order.ts`; ліміт 5 замовлень/хв і 60 підказок НП/хв з однієї IP через `config.rateLimit`). Потрібні ключі Turnstile.
 8. Перед справжніми продажами: ФОП, публічна оферта, перевірка тексту `/privacy` (зараз лише заготовка).
 9. Пізніше: замовлення в MongoDB + кабінет власниці, автоматичні накладні НП.
 
