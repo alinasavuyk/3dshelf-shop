@@ -22,7 +22,8 @@ colors:
     photo: https://res.cloudinary.com/te4ac0kn/image/upload/v1797258562/phneutj7eawcvn7b6k9i.jpg
   - name: Рожевий
     photo: https://res.cloudinary.com/te4ac0kn/image/upload/v1797258593/wojvn23xh87mnvxdpnxm.jpg
-images: []
+images:
+  - https://res.cloudinary.com/te4ac0kn/image/upload/v1797259314/glt8za1rlc7frm45tx6x.jpg
 inStock: true
 featured: true
 personalization:
