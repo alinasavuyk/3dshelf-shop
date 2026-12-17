@@ -7,6 +7,7 @@ products:
   - candle-holder-01
   - house-01
   - goose-bar-01
+  - pen-holder-01
 enabled: true
 featured: true
 ---
