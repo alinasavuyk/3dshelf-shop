@@ -1,3 +1,6 @@
+import type { ProductInfo } from '../data/types';
+export type { Personal, ProductInfo } from '../data/types';
+
 // Персоналізація в рядку кошика: ім'я та дата (рядок YYYY-MM-DD з поля дати)
 export type CartItem = { id: string; qty: number; color?: string; name?: string; date?: string };
 const KEY = '3dshelf-cart';
@@ -34,8 +37,6 @@ export function cartCount() {
   return getCart().reduce((n, i) => n + i.qty, 0);
 }
 
-export type Personal = { name: boolean; nameMax: number; date: boolean; price: number } | null;
-export type ProductInfo = { id: string; title: string; price: number; image: string | null; thumb: string | null; inStock: boolean; personal: Personal; colorThumbs?: Record<string, string> };
 
 export async function loadProducts(): Promise<Record<string, ProductInfo>> {
   const res = await fetch('/products.json');

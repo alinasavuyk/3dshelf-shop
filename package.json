@@ -1,5 +1,5 @@
 {
-  "name": "opposite-osiris",
+  "name": "3dshelf-shop",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -8,10 +8,16 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check": "astro check",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
     "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3"
   }
 }

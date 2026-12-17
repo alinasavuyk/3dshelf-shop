@@ -21,8 +21,8 @@ const chooseLabel = d.colors.length > 1 ? "Обрати колір" : "Впис�
   <div class="media" style={`background:${cat?.bg ?? '#eee'}`}>
     {img ? (
       <>
-        <img src={imgSrc(img, 600, 600)} width="600" height="600" alt={d.title} loading="lazy" />
-        {img2 && <img class="alt" src={imgSrc(img2, 600, 600)} width="600" height="600" alt="" loading="lazy" />}
+        <img src={imgSrc(img, 600, 800)} width="600" height="800" alt={d.title} loading="lazy" />
+        {img2 && <img class="alt" src={imgSrc(img2, 600, 800)} width="600" height="800" alt="" loading="lazy" />}
       </>
     ) : (
       <span class="ph">Фото скоро</span>
@@ -54,7 +54,7 @@ const chooseLabel = d.colors.length > 1 ? "Обрати колір" : "Впис�
   .stretch{color:inherit}
   .stretch::after{content:"";position:absolute;inset:0;z-index:1}
   .stretch:focus{outline:none}
-  .media{position:relative;aspect-ratio:1/1;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
+  .media{position:relative;aspect-ratio:3/4;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
   .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
   .media .alt{opacity:0}
   @media (hover:hover){.pcard:hover .media .alt{opacity:1}}

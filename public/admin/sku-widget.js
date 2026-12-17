@@ -3,6 +3,7 @@
 //  - у новому товарі він заповнюється сам, поки власниця пише назву; його можна підправити вручну;
 //  - якщо такий код уже є на сайті, додається номер: kotyk-nevaliashka-2;
 //  - після першого збереження поле лише показує код і більше не змінюється.
+// Те саме поле працює для добірок: у config.yml опції taken_url, url_prefix, noun (див. колекцію selections).
 (function () {
   // Офіційна українська транслітерація (постанова КМУ № 55 від 27.01.2010)
   var MAP = {
@@ -32,15 +33,15 @@
     return out;
   }
 
-  // Коди товарів, які вже є на сайті (щоб не повторитися)
-  var taken = null;
-  function loadTaken() {
-    if (taken) return taken;
-    taken = fetch('/products.json', { cache: 'no-store' })
+  // Коди, які вже є на сайті (щоб не повторитися): для товарів /products.json, для добірок /selections.json
+  var taken = {};
+  function loadTaken(url) {
+    if (taken[url]) return taken[url];
+    taken[url] = fetch(url, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (list) { return list.map(function (p) { return p.id; }); })
       .catch(function () { return []; });
-    return taken;
+    return taken[url];
   }
 
   function unique(base, ids) {
@@ -48,33 +49,62 @@
     for (var n = 2; ; n++) if (ids.indexOf(base + '-' + n) === -1) return base + '-' + n;
   }
 
+  // Коди, збережені в цій вкладці адмінки, але ще не опубліковані на сайті
+  var created = [];
+
   var SkuControl = createClass({
     getInitialState: function () { return { ids: [], manual: false }; },
-    isNew: function () {
-      var e = this.props.entry;
-      return !!(this.props.isNewEntry || (e && e.get('newRecord')));
+    // Налаштування з config.yml (для товарів нічого вказувати не треба)
+    opt: function (name, def) {
+      var f = this.props.field;
+      var v = f && f.get && f.get(name);
+      return v || def;
     },
+    // Новий запис визначаємо за адресою (#/collections/products/new): Decap не передає полю свіжі дані,
+    // коли після «Опублікувати та створити нову» відкривається наступна форма, і без цього поле
+    // лишалося «заблокованим» від попереднього товару, а товар зберігався без коду.
+    isNew: function () {
+      return /\/collections\/[^/]+\/new(\/|\?|$)/.test(location.hash);
+    },
+    // Назва з самого поля «Назва» на сторінці (дані Decap у цьому полі можуть бути застарілі)
     title: function () {
+      var input = document.querySelector('input[id^="title-field"]');
+      if (input) return input.value;
       if (this.liveTitle != null) return this.liveTitle;
       var e = this.props.entry;
       return (e && e.getIn(['data', 'title'])) || '';
     },
-    auto: function () { return unique(translit(this.title()), this.state.ids); },
+    auto: function () { return unique(translit(this.title()), this.state.ids.concat(created)); },
     componentDidMount: function () {
       var self = this;
-      if (!this.isNew()) return;
       // Decap не перемальовує це поле, коли змінюється інше, тому слухаємо введення в полі «Назва» самі
       this.onTitle = function (e) {
         var t = e.target;
-        if (t && t.id && t.id.indexOf('title-field') === 0) { self.liveTitle = t.value; self.sync(); self.forceUpdate(); }
+        if (self.isNew() && t && t.id && t.id.indexOf('title-field') === 0) { self.liveTitle = t.value; self.sync(); self.forceUpdate(); }
       };
       document.addEventListener('input', this.onTitle, true);
+      // Перехід до іншого запису без перезавантаження поля (наприклад, «Опублікувати та створити нову»)
+      this.lastHash = location.hash;
+      this.onRoute = function () {
+        var wasNew = /\/new(\/|\?|$)/.test(self.lastHash);
+        // щойно збережений код ще не опублікований (його немає в /products.json): пам'ятаємо його, щоб не повторити
+        if (wasNew && self.props.value && created.indexOf(self.props.value) === -1) created.push(self.props.value);
+        self.lastHash = location.hash;
+        self.liveTitle = null;
+        self.setState({ manual: false }, function () {
+          // Decap очищає форму трохи пізніше, тому синхронізуємо після паузи
+          setTimeout(function () { self.sync(); self.forceUpdate(); }, 300);
+        });
+      };
+      window.addEventListener('hashchange', this.onRoute);
+      if (!this.isNew()) return;
       // Якщо код уже був (наприклад, чернетку відкрили знову) і він не з назви, вважаємо його ручним
       if (this.props.value && this.props.value !== translit(this.title())) this.setState({ manual: true });
-      loadTaken().then(function (ids) { self.setState({ ids: ids }, function () { self.sync(); }); });
+      loadTaken(this.opt('taken_url', '/products.json')).then(function (ids) { self.setState({ ids: ids }, function () { self.sync(); }); });
     },
     componentWillUnmount: function () {
-      if (this.onTitle) document.removeEventListener('input', this.onTitle, true);
+      document.removeEventListener('input', this.onTitle, true);
+      window.removeEventListener('hashchange', this.onRoute);
     },
     componentDidUpdate: function () { this.sync(); },
     // Поки код не правили вручну, він іде слідом за назвою
@@ -91,7 +121,8 @@
     // Decap викликає це перед збереженням
     isValid: function () {
       var v = this.props.value || '';
-      if (this.isNew() && v && this.state.ids.indexOf(v) !== -1) return { error: { message: 'Такий код товару вже є на сайті' } };
+      if (!v) return { error: { message: 'Немає коду ' + this.opt('noun', 'товару') + '. Напишіть назву, і код заповниться сам.' } };
+      if (this.isNew() && this.state.ids.concat(created).indexOf(v) !== -1) return { error: { message: 'Такий код ' + this.opt('noun', 'товару') + ' вже є на сайті' } };
       return true;
     },
     reset: function () {
@@ -100,13 +131,13 @@
     },
     render: function () {
       var v = this.props.value || '';
-      var url = '3dshelf.com.ua/product/' + (v || '…');
+      var url = this.opt('url_prefix', '3dshelf.com.ua/product/') + (v || '…');
       if (!this.isNew()) {
         return h('div', { id: this.props.forID, className: this.props.classNameWrapper + ' sku-locked' },
           h('strong', null, v || '—'),
           h('div', { className: 'sku-note' }, '🔒 Адреса сторінки: ' + url + '. Код не змінюється після створення.'));
       }
-      var dup = v && this.state.manual && this.state.ids.indexOf(v) !== -1;
+      var dup = v && this.state.manual && this.state.ids.concat(created).indexOf(v) !== -1;
       return h('div', null,
         h('input', {
           id: this.props.forID,

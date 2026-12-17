@@ -1,0 +1,31 @@
+---
+// Сторінка добірки: /dobirka/novorichnyi-dekor. Будується лише для увімкнених добірок («Показувати»).
+import Layout from '../../layouts/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getSelections } from '../../data/selections';
+
+export async function getStaticPaths() {
+  const list = await getSelections();
+  return list.map((s) => ({ params: { id: s.id }, props: { sel: s } }));
+}
+const { sel } = Astro.props;
+const description = sel.description || `${sel.title}: вироби, надруковані на 3D-принтері. Доставка Новою поштою та Укрпоштою по Україні.`;
+---
+<Layout title={`${sel.title} | 3D Полиця`} description={description}>
+  <section class="container section">
+    <nav class="crumbs" aria-label="Ви тут"><a href="/">Головна</a> / <a href="/catalog">Каталог</a></nav>
+    <h1>{sel.title}</h1>
+    {sel.description && <p class="lead">{sel.description}</p>}
+    {sel.products.length === 0
+      ? <p>Скоро тут з'являться товари. <a href="/catalog"><u>Подивитись увесь каталог</u></a></p>
+      : <div class="products">{sel.products.map((p) => <ProductCard product={p} />)}</div>}
+    <p class="more"><a class="btn" href="/catalog">Увесь каталог →</a></p>
+  </section>
+</Layout>
+<style>
+  .crumbs{font-size:14px;font-weight:700;opacity:.7;margin-bottom:8px}
+  .crumbs a:hover{text-decoration:underline}
+  h1{font-size:clamp(28px,5vw,46px)}
+  .lead{max-width:680px;margin:10px 0 24px;font-size:clamp(16px,2vw,18px)}
+  .more{margin-top:clamp(24px,4vw,40px);text-align:center}
+</style>

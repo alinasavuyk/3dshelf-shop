@@ -3,11 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { getCollection } from 'astro:content';
 import { CATEGORIES, SITE, imgSrc, imgSrcset } from '../data/site';
+import { getSelections } from '../data/selections';
 
 const all = await getCollection('products');
 const featured = all.filter((p) => p.data.featured);
 const popular = (featured.length ? featured : all).slice(0, 4);
 const categories = CATEGORIES;
+// Добірки з перемикачем «Показувати на головній»: блок над «Популярним», до 4 товарів
+const homeSelections = (await getSelections()).filter((s) => s.featured && s.products.length > 0);
 const steps = [
   { t: '1. Оберіть виріб', d: 'Із каталогу або надішліть свою модель у Telegram.' },
   { t: '2. Підтвердимо деталі', d: "Зв'яжемося, уточнимо колір, ціну й термін." },
@@ -50,6 +53,16 @@ const steps = [
       ))}
     </div>
   </section>}
+
+  {homeSelections.map((s) => (
+    <section class="container section">
+      <h2>{s.title}</h2>
+      <a class="all" href={`/dobirka/${s.id}`}>Уся добірка →</a>
+      <div class="products mt">
+        {s.products.slice(0, 4).map((p) => <ProductCard product={p} />)}
+      </div>
+    </section>
+  ))}
 
   <section class="container section">
     <h2>Популярне</h2>

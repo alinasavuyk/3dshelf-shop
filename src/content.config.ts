@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 // Список категорій також є в src/data/site.ts і public/admin/config.yml
@@ -70,4 +71,19 @@ const products = defineCollection({
     }),
 });
 
-export const collections = { products };
+// Добірки: святкові й тематичні підбірки товарів («Новорічний декор», «Подарунки до Дня Валентина»).
+// Власниця створює їх в адмінці сама. Товари лишаються у своїх категоріях, добірка лише показує їх ще й на /dobirka/<код>.
+const selections = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/selections' }),
+  schema: z.object({
+    sku: z.string().optional(),
+    title: line,
+    description: z.preprocess((v) => v ?? '', line),
+    // коди товарів у тому порядку, як їх додали; видалені товари сторінка просто пропускає
+    products: z.preprocess((v) => v ?? [], z.array(z.string())),
+    enabled: z.boolean().default(true), // «Показувати»: вимкнена добірка не має сторінки, але лишається в адмінці
+    featured: z.boolean().default(false), // блок на головній над «Популярним»
+  }),
+});
+
+export const collections = { products, selections };

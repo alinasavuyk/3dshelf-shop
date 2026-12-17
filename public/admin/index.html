@@ -24,6 +24,19 @@
       @media (hover:hover) and (pointer:fine){.pw-cam{display:none}}
       .pw-status{font-size:14px;font-weight:600;color:#1BA8A0}
       .pw-status.pw-err{color:#d6336c}
+      .pl{display:flex;flex-direction:column;gap:10px}
+      .pl-list{display:flex;flex-direction:column;gap:10px}
+      .pl-item{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid #dfe0ea;border-radius:12px;background:#fff}
+      .pl-item.is-main{border:2px solid #FFD23F;background:#fffbea}
+      .pl-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+      .pl-tag{font-weight:700;color:#1F2340}
+      .pl-tag small{font-weight:400;color:#6b6f85}
+      .pl-acts{display:flex;flex-wrap:wrap;gap:6px}
+      .pl-acts button{min-height:40px;min-width:44px;padding:0 12px;border:1px solid #c9cbe0;border-radius:999px;background:#fff;color:#1F2340;font:600 15px system-ui,sans-serif;cursor:pointer}
+      .pl-acts button:disabled{opacity:.35;cursor:default}
+      .pl-acts .pl-star{background:#FFD23F;border-color:#FFD23F}
+      .pl-acts .pl-del{color:#d6336c}
+      .pl-empty{margin:0;color:#6b6f85}
       /* Поле «Код товару» */
       .sku-note{margin-top:6px;font-size:13px;color:#555;word-break:break-all}
       .sku-err{color:#d6336c;font-weight:700}
@@ -70,9 +83,27 @@
     </style>
   </head>
   <body>
-    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+    <!-- Точна версія Decap: оновлення не прийде само й не зламає наші поля (photo, photos, sku).
+         Щоб оновити: змінити номер, перевірити адмінку локально, потім публікувати. -->
+    <script src="https://unpkg.com/decap-cms@3.20.0/dist/decap-cms.js"></script>
     <script src="/admin/photo-widget.js"></script>
     <script src="/admin/sku-widget.js"></script>
+
+    <!-- Ховаємо пункти «Опублікувати та створити нову» і «…та продублювати» в меню збереження:
+         у Decap 3.20 після них форма лишається зі старими даними, і наступне збереження може
+         перезаписати попередній товар або зберегти новий без коду. Новий запис: кнопкою «Новий …» у списку. -->
+    <script>
+      (function () {
+        var RISKY = /створити нову|продублювати/i;
+        var hide = function () {
+          var items = document.querySelectorAll('[role="menuitem"]');
+          for (var i = 0; i < items.length; i++) {
+            if (RISKY.test(items[i].textContent)) items[i].style.display = 'none';
+          }
+        };
+        new MutationObserver(hide).observe(document.documentElement, { childList: true, subtree: true });
+      })();
+    </script>
 
     <!-- Збереження в адмінці не публікує сайт одразу: публікація цією кнопкою, одна на всі зміни -->
     <button id="publish-site" type="button">🚀 Опублікувати сайт</button>

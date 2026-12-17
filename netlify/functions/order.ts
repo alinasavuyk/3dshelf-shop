@@ -1,4 +1,6 @@
 // Приймає замовлення з сайту, перевіряє дані, рахує суму за каталогом і шле повідомлення в Telegram.
+import type { ProductInfo } from '../../src/data/types';
+
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -69,12 +71,10 @@ export default async (req: Request) => {
   const rawItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
   if (!rawItems.length) return json({ error: 'Кошик порожній' }, 400);
 
-  // Ціни беремо з каталогу на сервері, а не від клієнта
-  type Personal = { name: boolean; nameMax: number; date: boolean; price: number } | null;
-  type Item = { id: string; title: string; price: number; personal?: Personal };
-  let catalog: Record<string, Item> = {};
+  // Ціни й кольори беремо з каталогу на сервері, а не від клієнта
+  let catalog: Record<string, ProductInfo> = {};
   try {
-    const list: Item[] = await (await fetch(`${origin}/products.json`)).json();
+    const list: ProductInfo[] = await (await fetch(`${origin}/products.json`)).json();
     catalog = Object.fromEntries(list.map((p) => [p.id, p]));
   } catch {
     return json({ error: 'Тимчасова помилка, спробуйте пізніше' }, 502);
@@ -86,7 +86,14 @@ export default async (req: Request) => {
     const p = catalog[String(it?.id)];
     const qty = Number(it?.qty);
     if (!p || !Number.isInteger(qty) || qty < 1 || qty > 20) return json({ error: 'Некоректний товар у кошику' }, 400);
-    const color = clean(it?.color, 40);
+    // Колір: лише один із кольорів товару. Товар без кольорів колір ігнорує.
+    // Якщо колір не вказано, замовлення приймається (власниця уточнить), а невідомий колір відхиляємо:
+    // так буває, коли колір перейменували чи прибрали, поки товар лежав у кошику.
+    const colors = p.colors ?? [];
+    const color = colors.length ? clean(it?.color, 40) : '';
+    if (color && !colors.includes(color)) {
+      return json({ error: `Колір «${color}» для «${p.title}» більше недоступний. Видаліть товар із кошика й додайте знову.` }, 400);
+    }
     // Персоналізація: лише там, де товар її дозволяє; довжину й дату перевіряємо тут, а не в браузері
     const pers = p.personal ?? null;
     const name = pers?.name ? clean(it?.name, 60) : '';

@@ -71,14 +71,12 @@ collections:
         fields:
           - { label: Назва кольору, name: name, widget: string }
           - { label: Фото цього кольору, name: photo, widget: photo, required: false }
+      # Власне поле «photos» (public/admin/photo-widget.js): ⭐ головне фото, стрілки ↑ ↓, заміна, видалення
       - label: Фото
-        label_singular: фото
         name: images
-        widget: list
+        widget: photos
         required: false
-        collapsed: false
-        hint: "Кожне фото окремо: «Додати фото», потім «Обрати з галереї» або «Сфотографувати» (на телефоні). Відкриється рамка: рухайте фото пальцем і масштабуйте двома пальцями, потім «Готово». Порядок змінюється перетягуванням. Перше фото головне, друге показується в каталозі при наведенні."
-        field: { label: Фото, name: image, widget: photo }
+        hint: "«Додати з галереї» (можна кілька фото одразу) або «Сфотографувати» (на телефоні). Відкриється рамка: рухайте фото пальцем і масштабуйте двома пальцями, потім «Готово». Головне фото (⭐) показується на картці в каталозі й першим на сторінці товару. Щоб змінити головне, натисніть «⭐ Зробити головним» на потрібному фото; порядок решти змінюють стрілки ↑ ↓."
       - { label: Є в наявності, name: inStock, widget: boolean, default: true }
       - { label: Показувати на головній, name: featured, widget: boolean, default: false }
       # Персоналізація: поля «Ім'я» і «Дата» на сторінці товару (наприклад, органайзер для зубиків).
@@ -94,3 +92,106 @@ collections:
           - { label: "Максимум літер в імені", name: nameMax, widget: number, value_type: int, min: 1, max: 40, default: 10, required: false }
           - { label: "Покупець може вписати дату", name: date, widget: boolean, default: false, required: false }
           - { label: "Доплата, якщо вписали ім'я чи дату (грн)", name: price, widget: number, value_type: int, min: 0, default: 50, required: false }
+
+  # Добірки: святкові й тематичні підбірки товарів. Сторінка /dobirka/<код>, товари лишаються у своїх категоріях.
+  - name: selections
+    label: Добірки
+    label_singular: добірку
+    description: "Святкові й тематичні підбірки товарів («Новорічний декор», «Подарунки до Дня Валентина»). Товари лишаються у своїх категоріях."
+    folder: src/content/selections
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{sku}}'
+    identifier_field: title
+    summary: '{{title}}'
+    editor: { preview: false }
+    fields:
+      - { label: Назва, name: title, widget: string, hint: "Наприклад: «Новорічний декор», «Подарунки до Дня святого Валентина»" }
+      - label: Код добірки (адреса сторінки)
+        name: sku
+        widget: sku
+        taken_url: /selections.json
+        url_prefix: 3dshelf.com.ua/dobirka/
+        noun: добірки
+        pattern: ['^[a-z0-9-]+$', 'Тільки малі латинські літери, цифри й дефіс']
+      - { label: Короткий опис, name: description, widget: text, required: false, hint: "Одне-два речення під назвою на сторінці добірки. Також іде в опис для Google." }
+      - label: Товари
+        name: products
+        widget: relation
+        collection: products
+        search_fields: [title]
+        value_field: '{{slug}}'
+        display_fields: [title]
+        multiple: true
+        required: false
+        hint: "Почніть друкувати назву товару й оберіть зі списку. На сторінці товари стоять у тому ж порядку."
+      - { label: Показувати, name: enabled, widget: boolean, default: true, hint: "Вимкніть після свята: сторінка сховається, а добірка з товарами лишиться тут на наступний рік." }
+      - { label: Показувати на головній, name: featured, widget: boolean, default: false, hint: "Блок із першими 4 товарами над «Популярним»." }
+
+  # Налаштування сайту: окремі файли, не список. Банер над шапкою (src/components/Banner.astro).
+  - name: settings
+    label: Налаштування сайту
+    editor: { preview: false }
+    delete: false
+    files:
+      - name: banner
+        label: Банер над шапкою
+        file: src/data/banner.json
+        fields:
+          - { label: Показувати банер, name: enabled, widget: boolean, default: false }
+          - label: Текст
+            name: text
+            widget: string
+            required: false
+            hint: "Коротко, в один рядок: «🎄 Замовлення до Нового року приймаємо до 30 грудня». Емодзі можна."
+          - label: Куди веде натискання
+            name: link
+            widget: select
+            required: false
+            options:
+              - { label: Каталог, value: /catalog }
+              - { label: "Іграшки", value: /catalog/toys }
+              - { label: "Органайзери", value: /catalog/organizers }
+              - { label: "Декор", value: /catalog/decor }
+              - { label: "Брелоки", value: /catalog/keychains }
+              - { label: "Клікери", value: /catalog/clickers }
+              - { label: "Свій друк (Telegram)", value: "/#custom" }
+              - { label: "Доставка й оплата", value: /delivery }
+              - { label: "Контакти", value: /contacts }
+          - label: Або на добірку
+            name: selection
+            widget: relation
+            collection: selections
+            search_fields: [title]
+            value_field: '{{slug}}'
+            display_fields: [title]
+            required: false
+            hint: "Якщо обрати добірку, банер веде на неї, а не на сторінку з поля вище."
+          - label: Колір
+            name: color
+            widget: select
+            default: ink
+            options:
+              - { label: "Темно-синій", value: ink }
+              - { label: "Жовтий", value: yellow }
+              - { label: "Рожевий", value: pink }
+              - { label: "Бірюзовий", value: teal }
+              - { label: "Фіолетовий", value: purple }
+          - label: Ефект
+            name: effect
+            widget: select
+            default: none
+            options:
+              - { label: "Немає", value: none }
+              - { label: "🎄 Новорічна гірлянда", value: garland }
+            hint: "Після свят поставте «Немає» і опублікуйте сайт."
+          - label: Показувати до (включно)
+            name: until
+            widget: datetime
+            required: false
+            default: ''
+            format: YYYY-MM-DD
+            date_format: DD.MM.YYYY
+            time_format: false
+            hint: "Після цієї дати банер зникне сам, навіть без публікації. Порожньо: показується, доки не вимкнете."

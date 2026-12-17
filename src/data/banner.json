@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "text": "🎄 Замовлення до Нового року приймаємо до 30 грудня",
+  "link": "/catalog",
+  "color": "ink",
+  "until": "2026-12-30",
+  "effect": "garland",
+  "selection": "novorichnyi-dekor"
+}

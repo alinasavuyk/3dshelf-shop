@@ -1,5 +1,6 @@
 ---
 title: "​3D-брелок на ключі чи рюкзак «Нічний дракончик» "
+sku: 3d-brelok-na-kliuchi-chy-riukzak-nichnyi-drakonchyk
 category: keychains
 price: 149
 description: >-

@@ -10,3 +10,17 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Заголовки безпеки для всіх сторінок:
+#  - X-Frame-Options: чужий сайт не може показати наш усередині своєї сторінки (захист від підробних кнопок поверх);
+#  - X-Content-Type-Options: браузер не «вгадує» тип файлу;
+#  - Referrer-Policy: іншим сайтам передається лише домен, без повної адреси сторінки;
+#  - Permissions-Policy: сайту не потрібні мікрофон, геолокація й оплата через браузер.
+#    Камеру не забороняємо: кнопка «Сфотографувати» в адмінці відкриває камеру телефона.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "microphone=(), geolocation=(), payment=()"

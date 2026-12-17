@@ -1,5 +1,6 @@
 ---
 title: Рухомий брелок «Білий песик з пухнастим хвостом» (Flexi)
+sku: rukhomyi-brelok-bilyi-pesyk-z-pukhnastym-khvostom-flexi
 category: keychains
 price: 129
 description: >-

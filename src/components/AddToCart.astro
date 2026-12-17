@@ -1,7 +1,7 @@
 ---
 // Блок «Додати в кошик»: вибір кольору (кнопками), персоналізація (ім'я, дата), кількість (− 1 +) і кнопка.
 // colorPhoto: номер фото в галереї для кольору; натискання на колір гортає галерею до цього фото.
-import type { Personal } from '../scripts/cart';
+import type { Personal } from '../data/types';
 interface Props { id: string; colors?: string[]; colorPhoto?: Record<string, number>; personal?: Personal }
 const { id, colors = [], colorPhoto = {}, personal = null } = Astro.props;
 ---

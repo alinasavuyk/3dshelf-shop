@@ -170,4 +170,124 @@
   });
 
   CMS.registerWidget('photo', PhotoControl, PhotoPreview);
+
+  // Поле «Фото» товару (список): перше фото головне. На кожному фото кнопки
+  // ⭐ «Зробити головним», ↑ ↓ (порядок), «Замінити», «Видалити».
+  // У товар зберігається той самий список адрес, що й раніше (images: [..]).
+  function toArr(v) {
+    if (!v) return [];
+    if (v.toJS) v = v.toJS();
+    return Array.isArray(v) ? v.filter(Boolean) : [];
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+
+  var PhotosControl = createClass({
+    componentDidMount: function () {
+      var self = this;
+      var root = this.el;
+      root.innerHTML =
+        '<div class="pl">' +
+        '<div class="pl-list"></div>' +
+        '<div class="pw-btns">' +
+        '<label class="pw-pick"><input type="file" accept="image/*" multiple hidden /><span>➕ Додати з галереї</span></label>' +
+        '<label class="pw-pick pw-cam"><input type="file" accept="image/*" capture="environment" hidden /><span>📸 Сфотографувати</span></label>' +
+        '</div>' +
+        '<input type="file" accept="image/*" class="pl-rep" hidden />' +
+        '<div class="pw-status" role="status"></div>' +
+        '</div>';
+      this.listEl = root.querySelector('.pl-list');
+      this.status = root.querySelector('.pw-status');
+      this.repInput = root.querySelector('.pl-rep');
+      root.querySelectorAll('.pw-pick input').forEach(function (input) {
+        input.addEventListener('change', function () {
+          var files = Array.prototype.slice.call(input.files || []);
+          input.value = '';
+          if (files.length) self.handle(files, null);
+        });
+      });
+      this.repInput.addEventListener('change', function () {
+        var file = self.repInput.files && self.repInput.files[0];
+        self.repInput.value = '';
+        if (file && self.repIndex != null) self.handle([file], self.repIndex);
+      });
+      this.listEl.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-a]');
+        if (!b) return;
+        e.preventDefault();
+        var i = Number(b.closest('[data-i]').dataset.i);
+        var arr = self.list();
+        var a = b.dataset.a;
+        if (a === 'main' && i > 0) arr.unshift(arr.splice(i, 1)[0]);
+        else if (a === 'up' && i > 0) arr.splice(i - 1, 0, arr.splice(i, 1)[0]);
+        else if (a === 'down' && i < arr.length - 1) arr.splice(i + 1, 0, arr.splice(i, 1)[0]);
+        else if (a === 'del') {
+          if (!confirm('Прибрати це фото з товару?')) return;
+          arr.splice(i, 1);
+        } else if (a === 'rep') {
+          self.repIndex = i;
+          self.repInput.click();
+          return;
+        } else return;
+        self.props.onChange(arr);
+        if (a === 'main') self.note('⭐ Тепер це головне фото. Не забудьте зберегти товар.');
+      });
+      this.show();
+    },
+    componentDidUpdate: function () { this.show(); },
+    list: function () { return toArr(this.props.value); },
+    note: function (text, err) {
+      this.status.className = 'pw-status' + (err ? ' pw-err' : '');
+      this.status.textContent = text;
+    },
+    show: function () {
+      var arr = this.list();
+      var n = arr.length;
+      this.listEl.innerHTML = n
+        ? arr.map(function (url, i) {
+            var tag = i === 0 ? '<span class="pl-main">⭐ Головне</span>'
+              : 'Фото ' + (i + 1) + (i === 1 ? ' <small>(у каталозі при наведенні)</small>' : '');
+            return '<div class="pl-item' + (i === 0 ? ' is-main' : '') + '" data-i="' + i + '">' +
+              '<img class="pw-thumb" alt="" src="' + esc(thumb(url)) + '" />' +
+              '<div class="pl-side"><div class="pl-tag">' + tag + '</div><div class="pl-acts">' +
+              (i > 0 ? '<button type="button" data-a="main" class="pl-star">⭐ Зробити головним</button>' : '') +
+              '<button type="button" data-a="up" aria-label="Перемістити вгору" title="Вгору"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+              '<button type="button" data-a="down" aria-label="Перемістити вниз" title="Вниз"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
+              '<button type="button" data-a="rep">🔄 Замінити</button>' +
+              '<button type="button" data-a="del" class="pl-del" aria-label="Видалити фото" title="Видалити">🗑</button>' +
+              '</div></div></div>';
+          }).join('')
+        : '<p class="pl-empty">Фото ще немає. Перше додане фото буде головним.</p>';
+    },
+    // files: обрані фото; index: номер фото для заміни (null = додати в кінець)
+    handle: async function (files, index) {
+      var self = this;
+      var done = 0;
+      for (var k = 0; k < files.length; k++) {
+        var blob = await cropFile(files[k]);
+        if (!blob) continue;
+        var label = files.length > 1 ? ' (' + (k + 1) + ' з ' + files.length + ')' : '';
+        self.note('Завантажую' + label + '… 0%');
+        try {
+          var url = await upload(blob, function (p) { self.note('Завантажую' + label + '… ' + p + '%'); });
+          var arr = self.list();
+          if (index != null && index < arr.length) arr[index] = url;
+          else arr.push(url);
+          self.props.onChange(arr);
+          done++;
+        } catch (e) {
+          self.note('✕ ' + e.message, true);
+          return;
+        }
+      }
+      if (done) self.note('✓ Готово. Не забудьте зберегти товар.');
+    },
+    render: function () {
+      var self = this;
+      return h('div', { id: this.props.forID, className: this.props.classNameWrapper, ref: function (el) { self.el = el; } });
+    },
+  });
+
+  CMS.registerWidget('photos', PhotosControl);
 })();
