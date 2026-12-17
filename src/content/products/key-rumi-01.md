@@ -1,9 +1,9 @@
 ---
-sku: key-rumi-01
 title: ​3D клікер-брелок «Румі (Rumi) — KPop Demon Hunters»
+sku: key-rumi-01
 category: keychains
 extraCategories:
-  - other
+  - clickers
 price: 129
 description: "Яскравий антистрес 3D клікер-брелок із приємним механічним
   клацанням у вигляді Румі (Rumi) — головної вокалістки гурту HUNTR/X із
