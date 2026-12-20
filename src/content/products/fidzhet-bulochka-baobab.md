@@ -11,7 +11,7 @@ description: Яскрава інтерактивна фігурка у вигл�
   дрібниці, щоб нічого не загубилося.
 material: PLA
 images:
-  - https://res.cloudinary.com/te4ac0kn/image/upload/v1797500881/q66bvyb1witzftduv67g.jpg
+  - https://res.cloudinary.com/te4ac0kn/image/upload/v1797780252/voynv2wrj6fxtlr61fbq.jpg
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1797501544/k8ahfmwvykvobepjjlnj.jpg
 inStock: true
 featured: false
