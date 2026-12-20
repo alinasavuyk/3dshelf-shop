@@ -16,20 +16,27 @@ const sel = selId ? (await getSelections()).find((s) => s.id === selId) : undefi
 const link = sel ? `/dobirka/${sel.id}` : pageLink;
 const color: Color = COLORS.includes(raw.color as Color) ? (raw.color as Color) : 'ink';
 const until = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.until ?? '')) ? String(raw.until) : '';
-// Ефект: 'garland' (новорічна гірлянда) або немає.
+// Ефект: 'garland' (новорічна гірлянда), 'hearts' (сердечка, День закоханих) або немає.
 // Нові ефекти додаються тут, у стилях нижче і в config.yml (поле «Ефект»).
-const EFFECTS = ['garland'];
+const EFFECTS = ['garland', 'hearts'];
 const rawEffect = String((raw as Record<string, unknown>).effect ?? '');
 const effect = EFFECTS.includes(rawEffect) ? rawEffect : '';
 const BULBS = 70; // з запасом на широкий екран; зайві ховаються за краєм
-// Якщо дата «показувати до» минула ще на момент збірки, банер не потрапляє на сайт зовсім
+const HEARTS = 18; // сердечка розкидані по всій ширині банера
+// Дата «показувати до» стосується тексту. Коли вона минула:
+// з ефектом (гірлянда, сердечка) лишається лише смужка з ефектом, поки банер не вимкнуть в адмінці;
+// без ефекту банер не потрапляє на сайт зовсім.
 const today = new Date().toISOString().slice(0, 10);
-const show = raw.enabled === true && text !== '' && (!until || until >= today);
+const textOn = text !== '' && (!until || until >= today);
+const show = raw.enabled === true && (textOn || effect !== '');
 ---
 {show && (
-  <div id="site-banner" class={`site-banner b-${color}${effect ? ` fx-${effect}` : ''}`} data-text={text} data-until={until}>
-    {effect && (
+  <div id="site-banner" class={`site-banner b-${color}${effect ? ` fx-${effect}` : ''}${textOn ? '' : ' no-text'}`} data-text={text} data-until={until} data-effect={effect}>
+    {effect === 'garland' && (
       <div class="garland" aria-hidden="true">{Array.from({ length: BULBS }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+    )}
+    {effect === 'hearts' && (
+      <div class="hearts" aria-hidden="true">{Array.from({ length: HEARTS }, (_, i) => <i style={`--i:${i}`}>♥</i>)}</div>
     )}
     <div class="container sb-in">
       {link ? <a class="sb-text" href={link}>{text} <span aria-hidden="true">→</span></a> : <p class="sb-text">{text}</p>}
@@ -37,8 +44,9 @@ const show = raw.enabled === true && text !== '' && (!until || until >= today);
     </div>
   </div>
   <script is:inline>
-    // Одразу, до показу сторінки: ховаємо банер, якщо дата минула (сайт міг не перезбиратися)
-    // або покупець уже закрив саме це оголошення (нове оголошення покажеться знову).
+    // Одразу, до показу сторінки: коли дата минула (сайт міг не перезбиратися), ховаємо текст,
+    // а якщо ефекту немає, то й увесь банер. Банер, який покупець уже закрив, теж ховаємо
+    // (нове оголошення покажеться знову).
     (function () {
       var b = document.getElementById('site-banner');
       if (!b) return;
@@ -47,7 +55,11 @@ const show = raw.enabled === true && text !== '' && (!until || until >= today);
       var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       var closed = '';
       try { closed = localStorage.getItem(KEY) || ''; } catch (e) {}
-      if ((b.dataset.until && b.dataset.until < today) || closed === b.dataset.text) { b.remove(); return; }
+      if (closed && closed === b.dataset.text) { b.remove(); return; }
+      if (b.dataset.until && b.dataset.until < today) {
+        if (!b.dataset.effect) { b.remove(); return; }
+        b.classList.add('no-text');
+      }
       b.querySelector('.sb-close').addEventListener('click', function () {
         try { localStorage.setItem(KEY, b.dataset.text); } catch (e) {}
         b.remove();
@@ -72,6 +84,10 @@ const show = raw.enabled === true && text !== '' && (!until || until >= today);
   .b-teal{background:var(--teal);color:var(--ink)}
   .b-purple{background:var(--purple);color:#fff}
   @media (max-width:599px){.site-banner{font-size:14px}}
+  /* Після дати «показувати до»: лише декоративна смужка з ефектом, без тексту */
+  .no-text .sb-in{display:none}
+  .fx-garland.no-text{height:24px}
+  .fx-hearts.no-text{height:26px}
 
   /* Гірлянда: дріт угорі, вогники в кольорах логотипа мерехтять по черзі */
   .fx-garland{position:relative;overflow:hidden}
@@ -94,4 +110,29 @@ const show = raw.enabled === true && text !== '' && (!until || until >= today);
   }
   /* Хто вимкнув анімацію в налаштуваннях телефона: гірлянда просто світиться */
   @media (prefers-reduced-motion:reduce){.garland i{animation:none}}
+
+  /* Сердечка: повільно спливають знизу вгору по всій ширині, різного розміру й кольору */
+  .fx-hearts{position:relative;overflow:hidden}
+  .fx-hearts .sb-in{position:relative;z-index:1;min-height:46px}
+  .hearts{position:absolute;inset:0;pointer-events:none}
+  .hearts i{--c:#fff;position:absolute;bottom:-18px;left:calc(var(--i) * 5.6% + 1%);font-style:normal;font-size:14px;line-height:1;color:var(--c);opacity:0;
+    animation:heart 6s ease-in infinite;animation-delay:calc(var(--i) * -0.83s)}
+  .hearts i:nth-child(3n+1){font-size:11px;animation-duration:7s}
+  .hearts i:nth-child(3n+2){font-size:17px;animation-duration:5.2s}
+  .hearts i:nth-child(4n+1){--c:#FF4F9A}
+  .hearts i:nth-child(4n+3){--c:#FFD0E4}
+  /* на рожевому тлі сердечка білі й темно-сині, щоб їх було видно */
+  .b-pink .hearts i:nth-child(4n+1){--c:var(--ink)}
+  .b-purple .hearts i:nth-child(4n+1){--c:#FFD0E4}
+  @keyframes heart{
+    0%{transform:translateY(0) rotate(-12deg);opacity:0}
+    15%{opacity:.85}
+    50%{transform:translateY(-34px) translateX(6px) rotate(10deg)}
+    85%{opacity:.6}
+    100%{transform:translateY(-70px) translateX(-4px) rotate(-8deg);opacity:0}
+  }
+  /* Без анімації: сердечка просто стоять по краях */
+  @media (prefers-reduced-motion:reduce){.hearts i{animation:none;opacity:.5;bottom:6px}}
+  /* на телефоні сердечок менше, щоб не заважали читати */
+  @media (max-width:599px){.hearts i:nth-child(n+11){display:none}.hearts i{left:calc(var(--i) * 10% + 2%)}}
 </style>
