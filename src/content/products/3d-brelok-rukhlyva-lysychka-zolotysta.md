@@ -1,5 +1,5 @@
 ---
-title: "​3D-брелок 《Рухлива Лисичка》 Золотиста "
+title: "​3D-брелок Рухлива Лисичка Золотиста "
 sku: 3d-brelok-rukhlyva-lysychka-zolotysta
 category: keychains
 price: 185
