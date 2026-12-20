@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { PERSONAL_LABELS, PERSONAL_LABEL_KEYS } from './data/types';
 
 // Список категорій також є в src/data/site.ts і public/admin/config.yml
 const category = z.enum(['toys', 'organizers', 'decor', 'keychains', 'clickers', 'other']);
@@ -24,14 +25,18 @@ const paragraphs = z.string().transform((s) =>
 // Колір: у старих товарах просто назва («Білий»), у нових назва + необов'язкове фото цього кольору
 const color = z.union([line, z.object({ name: line, photo: z.string().nullish() })]);
 
-// Персоналізація (наприклад, ім'я й дата на органайзері). Усе вимкнене, якщо в товарі нічого не задано.
+// Персоналізація (наприклад, ім'я й дата на органайзері, «Ваш текст» на ангелочку).
+// Усе вимкнене, якщо в товарі нічого не задано.
+// label: що вписує покупець (підпис поля), з готового списку PERSONAL_LABELS; hint: приклад сірим у полі.
 const personalization = z.preprocess(
   (v) => v ?? {},
   z.object({
-    name: z.boolean().nullish().transform((v) => !!v), // покупець може вписати ім'я
-    nameMax: z.number().int().min(1).max(40).nullish().transform((v) => v ?? 10), // максимум літер
+    name: z.boolean().nullish().transform((v) => !!v), // покупець може вписати текст (ім'я, напис…)
+    label: z.enum(PERSONAL_LABEL_KEYS).nullish().transform((v) => PERSONAL_LABELS[v ?? 'name']),
+    hint: z.preprocess((v) => v ?? '', line),
+    nameMax: z.number().int().min(1).max(100).nullish().transform((v) => v ?? 10), // максимум символів
     date: z.boolean().nullish().transform((v) => !!v), // покупець може вписати дату
-    price: z.number().int().min(0).nullish().transform((v) => v ?? 0), // доплата, грн, якщо вписали ім'я або дату
+    price: z.number().int().min(0).nullish().transform((v) => v ?? 0), // доплата, грн, якщо вписали текст або дату
   }),
 );
 

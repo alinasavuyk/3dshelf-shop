@@ -96,8 +96,10 @@ export default async (req: Request) => {
     }
     // Персоналізація: лише там, де товар її дозволяє; довжину й дату перевіряємо тут, а не в браузері
     const pers = p.personal ?? null;
-    const name = pers?.name ? clean(it?.name, 60) : '';
-    if (name && [...name].length > pers!.nameMax) return json({ error: `Ім'я для «${p.title}» задовге: до ${pers!.nameMax} літер` }, 400);
+    // name: текст покупця (ім'я, «Ваш текст»…); label: його підпис із каталогу, не від покупця
+    const label = pers?.label || "Ім'я";
+    const name = pers?.name ? clean(it?.name, 200) : '';
+    if (name && [...name].length > pers!.nameMax) return json({ error: `${label} для «${p.title}»: забагато символів, можна до ${pers!.nameMax}` }, 400);
     let date = '';
     if (pers?.date && it?.date) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(it.date));
@@ -110,7 +112,7 @@ export default async (req: Request) => {
     total += unit * qty;
     lines.push(`• ${p.title}${color ? ` (${color})` : ''} × ${qty} = ${unit * qty} грн`);
     if (name || date) {
-      const parts = [name && `Ім'я: ${name}`, date && `Дата: ${date}`].filter(Boolean).join(', ');
+      const parts = [name && `${label}: ${name}`, date && `Дата: ${date}`].filter(Boolean).join(', ');
       lines.push(`   ✏️ ${parts}${extra ? ` (+${extra} грн/шт. за персоналізацію)` : ''}`);
     }
   }

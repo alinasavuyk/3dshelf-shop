@@ -99,7 +99,7 @@ import Layout from '../layouts/Layout.astro';
       const title = el('a', 't', p.title) as HTMLAnchorElement;
       title.href = `/product/${it.id}`;
       info.append(title);
-      const personal = personalText(it);
+      const personal = personalText(it, p);
       if (personal) info.append(el('span', 'meta personal', personal));
       info.append(el('span', 'meta', `${it.color ? it.color + ' · ' : ''}${price} грн / шт.`));
 

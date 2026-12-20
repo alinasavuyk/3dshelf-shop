@@ -155,7 +155,7 @@ const turnstileKey = import.meta.env.PROD ? SITE.turnstileSiteKey : '1x000000000
       total += price * i.qty;
       const d = document.createElement('div');
       d.textContent = `${p.title}${i.color ? ' (' + i.color + ')' : ''} × ${i.qty}, ${price * i.qty} грн`;
-      const personal = personalText(i);
+      const personal = personalText(i, p);
       if (personal) {
         const s = document.createElement('small');
         s.className = 'sum-personal';

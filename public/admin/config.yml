@@ -79,19 +79,31 @@ collections:
         hint: "«Додати з галереї» (можна кілька фото одразу) або «Сфотографувати» (на телефоні). Відкриється рамка: рухайте фото пальцем і масштабуйте двома пальцями, потім «Готово». Головне фото (⭐) показується на картці в каталозі й першим на сторінці товару. Щоб змінити головне, натисніть «⭐ Зробити головним» на потрібному фото; порядок решти змінюють стрілки ↑ ↓."
       - { label: Є в наявності, name: inStock, widget: boolean, default: true }
       - { label: Показувати на головній, name: featured, widget: boolean, default: false }
-      # Персоналізація: поля «Ім'я» і «Дата» на сторінці товару (наприклад, органайзер для зубиків).
-      # Вимкнено, поки не ввімкнути хоча б один перемикач. Сервер рахує доплату й перевіряє довжину імені.
-      - label: Персоналізація (ім'я, дата)
+      # Персоналізація: текстове поле («Ваш текст», «Ім'я»…) і «Дата» на сторінці товару.
+      # Вимкнено, поки не ввімкнути хоча б один перемикач. Сервер рахує доплату й перевіряє довжину тексту.
+      # Список підписів (label) також у src/data/types.ts (PERSONAL_LABELS): змінюючи, оновлюй обидва.
+      - label: Персоналізація (текст, дата)
         name: personalization
         widget: object
         required: false
         collapsed: true
-        hint: "Для іменних виробів. Покупець може (не мусить) вписати ім'я і/або дату, вони прийдуть у замовленні в Telegram."
+        hint: "Для персоналізованих виробів. Покупець може (не мусить) вписати текст і/або дату, вони прийдуть у замовленні в Telegram."
         fields:
-          - { label: "Покупець може вписати ім'я", name: name, widget: boolean, default: false, required: false }
-          - { label: "Максимум літер в імені", name: nameMax, widget: number, value_type: int, min: 1, max: 40, default: 10, required: false }
+          - { label: "Покупець може вписати текст", name: name, widget: boolean, default: false, required: false }
+          - label: Що вписує покупець (підпис поля)
+            name: label
+            widget: select
+            required: false
+            default: name
+            options:
+              - { label: "Ваш текст", value: text }
+              - { label: "Ім'я", value: name }
+              - { label: "Напис", value: inscription }
+              - { label: "Коментар", value: comment }
+          - { label: "Підказка в полі", name: hint, widget: string, required: false, hint: "Приклад сірим у полі. Наприклад: позивний, номер бригади або «Вічна пам'ять»" }
+          - { label: "Максимум символів", name: nameMax, widget: number, value_type: int, min: 1, max: 100, default: 10, required: false, hint: "Скільки поміщається на виробі. Понад 40: поле на кілька рядків." }
           - { label: "Покупець може вписати дату", name: date, widget: boolean, default: false, required: false }
-          - { label: "Доплата, якщо вписали ім'я чи дату (грн)", name: price, widget: number, value_type: int, min: 0, default: 50, required: false }
+          - { label: "Доплата, якщо вписали текст чи дату (грн)", name: price, widget: number, value_type: int, min: 0, default: 50, required: false }
 
   # Добірки: святкові й тематичні підбірки товарів. Сторінка /dobirka/<код>, товари лишаються у своїх категоріях.
   - name: selections

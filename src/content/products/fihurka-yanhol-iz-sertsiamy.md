@@ -24,6 +24,8 @@ inStock: true
 featured: false
 personalization:
   name: true
+  label: text
+  hint: "Наприклад: позивний, номер бригади або «Вічна пам'ять»"
   nameMax: 30
   date: false
   price: 0

@@ -1,9 +1,11 @@
 ---
-// Блок «Додати в кошик»: вибір кольору (кнопками), персоналізація (ім'я, дата), кількість (− 1 +) і кнопка.
+// Блок «Додати в кошик»: вибір кольору (кнопками), персоналізація (текст і дата), кількість (− 1 +) і кнопка.
 // colorPhoto: номер фото в галереї для кольору; натискання на колір гортає галерею до цього фото.
 import type { Personal } from '../data/types';
 interface Props { id: string; colors?: string[]; colorPhoto?: Record<string, number>; personal?: Personal }
 const { id, colors = [], colorPhoto = {}, personal = null } = Astro.props;
+// Приклад у полі: підказка з адмінки, а для «Ім'я» без підказки звичний приклад
+const placeholder = personal?.hint || (personal?.label === "Ім'я" ? 'Наприклад, Соломія' : '');
 ---
 <div class="atc" data-id={id} data-single-color={colors.length === 1 ? colors[0] : undefined}>
   {colors.length > 1 && (
@@ -23,8 +25,11 @@ const { id, colors = [], colorPhoto = {}, personal = null } = Astro.props;
     <fieldset class="personal">
       <legend>Персоналізація{personal.price > 0 && <span class="extra"> +{personal.price} грн</span>}</legend>
       {personal.name && (
-        <label>Ім'я <small>(до {personal.nameMax} літер)</small>
-          <input class="p-name" type="text" maxlength={personal.nameMax} autocomplete="off" placeholder="Наприклад, Соломія" />
+        <label>{personal.label} <small>(до {personal.nameMax} символів)</small>
+          {/* довгий текст (побажання) зручніше писати в полі на кілька рядків */}
+          {personal.nameMax > 40
+            ? <textarea class="p-name" rows="3" maxlength={personal.nameMax} autocomplete="off" placeholder={placeholder}></textarea>
+            : <input class="p-name" type="text" maxlength={personal.nameMax} autocomplete="off" placeholder={placeholder} />}
         </label>
       )}
       {personal.date && (
@@ -32,7 +37,7 @@ const { id, colors = [], colorPhoto = {}, personal = null } = Astro.props;
           <input class="p-date" type="date" min="1950-01-01" max="2100-12-31" />
         </label>
       )}
-      <small class="p-note">Необов'язково. {personal.price > 0 ? `Якщо вписати, до ціни додається ${personal.price} грн.` : ''} Іменні вироби друкуємо під замовлення.</small>
+      <small class="p-note">Необов'язково. {personal.price > 0 ? `Якщо вписати, до ціни додається ${personal.price} грн.` : ''} Персоналізовані вироби друкуємо під замовлення.</small>
     </fieldset>
   )}
   <div class="buy-row">
@@ -60,7 +65,8 @@ const { id, colors = [], colorPhoto = {}, personal = null } = Astro.props;
   .personal .extra{color:#D6246E}
   .personal label{display:flex;flex-direction:column;gap:4px;font-weight:700}
   .personal small{font-weight:600;opacity:.7}
-  .personal input{min-height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  .personal input,.personal textarea{min-height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  .personal textarea{padding:10px 14px;resize:vertical}
   .personal .p-note{font-size:13px}
   .buy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .qty{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:999px;background:#fff;height:50px}
@@ -100,7 +106,7 @@ const { id, colors = [], colorPhoto = {}, personal = null } = Astro.props;
 
     btn.addEventListener('click', () => {
       const color = root.querySelector<HTMLInputElement>('input[type=radio]:checked')?.value ?? root.dataset.singleColor;
-      const name = root.querySelector<HTMLInputElement>('.p-name')?.value.trim() || undefined;
+      const name = root.querySelector<HTMLInputElement | HTMLTextAreaElement>('.p-name')?.value.trim() || undefined;
       const date = root.querySelector<HTMLInputElement>('.p-date')?.value || undefined;
       addToCart(root.dataset.id!, clamp(Number(qtyEl.value)), color || undefined, { name, date });
       msg.innerHTML = 'Додано в кошик. <a href="/cart"><u>Перейти до кошика</u></a>';

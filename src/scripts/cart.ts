@@ -52,7 +52,9 @@ export function unitPrice(p: ProductInfo, it: CartItem) {
 // «2025-05-12» → «12.05.2025»
 export const formatDate = (d: string) => d.split('-').reverse().join('.');
 
-// Підпис персоналізації для кошика й оформлення: «Ім'я: Соломія · Дата: 12.05.2025»
-export function personalText(it: CartItem) {
-  return [it.name && `Ім'я: ${it.name}`, it.date && `Дата: ${formatDate(it.date)}`].filter(Boolean).join(' · ');
+// Підпис персоналізації для кошика й оформлення: «Ваш текст: 47 ОМБр · Дата: 12.05.2025»
+// (підпис поля береться з товару: «Ваш текст», «Ім'я»…)
+export function personalText(it: CartItem, p?: ProductInfo) {
+  const label = p?.personal?.label || "Ім'я";
+  return [it.name && `${label}: ${it.name}`, it.date && `Дата: ${formatDate(it.date)}`].filter(Boolean).join(' · ');
 }

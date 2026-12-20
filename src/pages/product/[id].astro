@@ -119,7 +119,7 @@ const jsonLd = {
           <li><span aria-hidden="true">⏱</span>Відправка {d.inStock ? `за ${TERMS.shipInStock}` : `за ${TERMS.shipToOrder} (друкуємо для вас)`}</li>
           <li><span aria-hidden="true">🚚</span><a href="/delivery">Нова пошта та Укрпошта</a></li>
           <li><span aria-hidden="true">💳</span>Оплата при отриманні або на картку</li>
-          <li><span aria-hidden="true">↩</span><a href="/returns">{TERMS.returnDays} днів на повернення</a>{d.personal && ' (іменні вироби без браку не повертаються)'}</li>
+          <li><span aria-hidden="true">↩</span><a href="/returns">{TERMS.returnDays} днів на повернення</a>{d.personal && ' (персоналізовані вироби без браку не повертаються)'}</li>
         </ul>
         <a class="ask" href={orderUrl} target="_blank" rel="noopener noreferrer">Запитати про товар у Telegram</a>
       </div>
