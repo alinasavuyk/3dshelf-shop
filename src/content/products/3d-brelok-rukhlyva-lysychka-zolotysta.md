@@ -2,7 +2,7 @@
 title: "​3D-брелок Рухлива Лисичка Золотиста "
 sku: 3d-brelok-rukhlyva-lysychka-zolotysta
 category: keychains
-price: 185
+price: 175
 description: >-
   Чарівна рухлива лисичка Flexi Fox, надрукована на 3D-принтері з якісного
   переливчастого пластику. Її сегментований хвіст та рухливе тіло приємно
