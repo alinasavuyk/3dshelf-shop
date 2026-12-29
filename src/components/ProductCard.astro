@@ -4,6 +4,7 @@
 // Уся картка клікається (посилання розтягнуте на всю площу), кнопка кошика лежить над ним.
 // Товар із кількома кольорами кнопкою не додається: вона веде на сторінку товару, щоб обрати колір.
 import { categoryBySlug, imgSrc } from '../data/site';
+import { getNewBadges } from '../data/novelties';
 interface Props {
   product: any;
   showCategory?: boolean;
@@ -15,9 +16,11 @@ const [img, img2] = d.images;
 const href = `/product/${product.id}`;
 // кілька кольорів або персоналізація: кнопка-кошик веде на сторінку товару, щоб обрати
 const needsChoice = d.colors.length > 1 || !!d.personal;
+// «Новинка»: останній день показу значка (у браузері перевіряється ще раз)
+const newUntil = (await getNewBadges()).get(product.id);
 const chooseLabel = d.colors.length > 1 ? "Обрати колір" : "Вписати ім'я";
 ---
-<article class="pcard">
+<article class="pcard" data-price={d.price} data-featured={d.featured ? '1' : '0'}>
   <div class="media" style={`background:${cat?.bg ?? '#eee'}`}>
     {img ? (
       <>
@@ -28,6 +31,7 @@ const chooseLabel = d.colors.length > 1 ? "Обрати колір" : "Впис�
       <span class="ph">Фото скоро</span>
     )}
     {!d.inStock && <span class="badge">Під замовлення</span>}
+    {newUntil && <span class="badge-new" data-new-until={newUntil}>Новинка</span>}
   </div>
   <div class="body">
     {showCategory && <span class="cat">{cat?.name}</span>}
@@ -60,6 +64,7 @@ const chooseLabel = d.colors.length > 1 ? "Обрати колір" : "Впис�
   @media (hover:hover){.pcard:hover .media .alt{opacity:1}}
   .ph{font-weight:800;opacity:.6}
   .badge{position:absolute;left:8px;top:8px;background:var(--white);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+  .badge-new{position:absolute;right:8px;top:8px;background:var(--pink);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;transform:rotate(3deg)}
   .body{display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px;flex:1}
   .cat{font-size:12px;font-weight:700;opacity:.65}
   /* Назва: 3 рядки на телефоні, 2 на ширших екранах */
@@ -82,6 +87,12 @@ const chooseLabel = d.colors.length > 1 ? "Обрати колір" : "Впис�
 </style>
 <script>
   import { addToCart } from '../scripts/cart';
+  // Значок «Новинка» ховається, коли минув його строк (сайт міг давно не перезбиратися)
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  document.querySelectorAll<HTMLElement>('[data-new-until]').forEach((el) => {
+    if (el.dataset.newUntil! < today) el.remove();
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-quick-add]').forEach((btn) => {
     btn.addEventListener('click', () => {
       addToCart(btn.dataset.quickAdd!, 1, btn.dataset.color || undefined);

@@ -1,0 +1,78 @@
+---
+// Сортування в каталозі: кількість товарів і список «Сортувати».
+// Сторінка приходить уже відсортованою «Спочатку нові»; інші варіанти переставляють картки в браузері.
+// Вибір записується в адресу (?sort=cheap), тож посиланням можна поділитися.
+// Дані для сортування в атрибутах картки (ProductCard): data-price, data-featured.
+interface Props {
+  count: number;
+}
+const { count } = Astro.props;
+
+// Українська множина: 1 товар, 2 товари, 5 товарів
+function plural(n: number) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'товар';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'товари';
+  return 'товарів';
+}
+const OPTIONS = [
+  { value: 'new', label: 'Спочатку нові' },
+  { value: 'cheap', label: 'Дешевші спочатку' },
+  { value: 'expensive', label: 'Дорожчі спочатку' },
+  { value: 'popular', label: 'Популярні' },
+];
+---
+<div class="sort-bar">
+  <span class="count">{count} {plural(count)}</span>
+  <label class="sort">
+    <span>Сортувати:</span>
+    <select data-sort autocomplete="off">
+      {OPTIONS.map((o) => <option value={o.value}>{o.label}</option>)}
+    </select>
+  </label>
+</div>
+
+<style>
+  .sort-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px}
+  .count{font-weight:700;opacity:.7;white-space:nowrap}
+  .sort{display:flex;align-items:center;gap:8px;font-weight:700}
+  .sort span{white-space:nowrap}
+  .sort select{min-height:44px;padding:0 36px 0 14px;border:2px solid var(--ink);border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231F2340' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
+  .sort select:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+  /* на вузькому телефоні слово «Сортувати:» ховаємо, лишається сам список */
+  @media (max-width:399px){.sort span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+  @media (min-width:600px){.sort-bar{margin-bottom:20px}}
+</style>
+
+<script>
+  const SORTS = ['new', 'cheap', 'expensive', 'popular'];
+  document.querySelectorAll<HTMLSelectElement>('[data-sort]').forEach((select) => {
+    const grid = select.closest('section')?.querySelector<HTMLElement>('.products');
+    if (!grid) return;
+    // початковий порядок сторінки = «Спочатку нові»; він же вирішує нічию в інших варіантах
+    const cards = [...grid.children] as HTMLElement[];
+    const price = (el: HTMLElement) => Number(el.dataset.price ?? 0);
+    const featured = (el: HTMLElement) => (el.dataset.featured === '1' ? 1 : 0);
+
+    function apply(sort: string) {
+      const list = cards.map((el, i) => ({ el, i }));
+      if (sort === 'cheap') list.sort((a, b) => price(a.el) - price(b.el) || a.i - b.i);
+      else if (sort === 'expensive') list.sort((a, b) => price(b.el) - price(a.el) || a.i - b.i);
+      else if (sort === 'popular') list.sort((a, b) => featured(b.el) - featured(a.el) || a.i - b.i);
+      grid!.append(...list.map((x) => x.el));
+    }
+
+    const fromUrl = new URLSearchParams(location.search).get('sort') ?? '';
+    if (SORTS.includes(fromUrl) && fromUrl !== 'new') {
+      select.value = fromUrl;
+      apply(fromUrl);
+    }
+    select.addEventListener('change', () => {
+      apply(select.value);
+      const url = new URL(location.href);
+      if (select.value === 'new') url.searchParams.delete('sort');
+      else url.searchParams.set('sort', select.value);
+      history.replaceState(null, '', url);
+    });
+  });
+</script>

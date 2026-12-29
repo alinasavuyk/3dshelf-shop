@@ -26,4 +26,5 @@ personalization:
   nameMax: 30
   date: false
   price: 0
+added: 2026-12-20
 ---

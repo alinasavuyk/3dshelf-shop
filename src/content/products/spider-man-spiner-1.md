@@ -12,4 +12,5 @@ images:
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1796731385/zpnhbzdbstofsnuwggw4.jpg
 inStock: true
 featured: true
+added: 2026-12-08
 ---

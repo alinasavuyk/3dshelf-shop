@@ -22,12 +22,13 @@
 src/
   pages/            index, catalog/, product/[id], cart, checkout, delivery, returns, faq, contacts, privacy,
                     products.json.ts, sitemap.xml.ts, robots.txt.ts
-  components/       Header, Footer, CartLink, AddToCart, ProductCard, CategoryFilter, SocialIcon
+  components/       Header, Footer, CartLink, AddToCart, ProductCard, CategoryFilter, SortBar, SocialIcon
   layouts/Layout.astro
   content/products/ товари (.md) + src/content.config.ts (схема)
   content/selections/ добірки (.md): святкові й тематичні підбірки товарів, сторінки pages/dobirka/[id].astro
   data/site.ts      SITE (ніки, Viber, місто), SOCIALS, TERMS (строки відправки, днів на повернення), категорії, imgSrc()
   data/banner.json  банер над шапкою (enabled, text, link, selection, color, until, effect: none | garland), редагується в адмінці → «Налаштування сайту»
+  data/novelties.ts getNewest() / getNewBadges(): блок «Новинки» на головній і значок «Новинка» на картці
   data/selections.ts getSelections(): лише увімкнені добірки з товарами, що існують (сторінки, головна, банер, sitemap)
   data/types.ts     спільні типи (ProductInfo = товар у /products.json, Personal) для кошика й order.ts
   scripts/cart.ts   кошик у localStorage (ключ 3dshelf-cart)
@@ -101,6 +102,7 @@ netlify.toml
 - Decap CMS у `public/admin/index.html` закріплений на точній версії (3.20.0): оновлювати вручну, після перевірки адмінки локально.
 - Заголовки безпеки (X-Frame-Options SAMEORIGIN тощо) у `netlify.toml`. Камеру в Permissions-Policy не забороняти: потрібна кнопці «Сфотографувати» в адмінці.
 - Персоналізація (`personalization`: name, label, hint, nameMax до 100, date, price): текстове поле і «Дата» на сторінці товару, необов'язкові. Підпис текстового поля власниця обирає в адмінці (`label`: text «Ваш текст» | name «Ім'я» | inscription «Напис» | comment «Коментар»; список у `src/data/types.ts` PERSONAL_LABELS і в config.yml), `hint` це приклад сірим у полі; понад 40 символів поле на кілька рядків. Ангелочки: «Ваш текст», до 30. Доплата `price` за штуку, якщо вписали ім'я чи дату. Рядок кошика `{id, qty, color, name, date}`; сервер (`order.ts`) перевіряє довжину імені, дату й рахує доплату за `/products.json`, у Telegram рядок «✏️ Ім'я: …, Дата: …».
+- Новинки: поле товару `added` («Дата додавання», YYYY-MM-DD; адмінка ставить сьогоднішню через `default: "{{now}}"`, бо Decap 3.20 без нього лишає поле порожнім). Старим товарам дати проставлено 29.12.2026 з історії git. На головній блок «Новинки» (4 останні) між добірками й «Популярним». Значок «Новинка» мають лише `NEW_MAX` (8) найновіших і лише `NEW_DAYS` (30) днів (`src/data/site.ts`); строк перевіряється і при збірці, і в браузері. Каталог і категорії зібрані «Спочатку нові» (`byNewest`); `SortBar.astro` у браузері переставляє картки: cheap / expensive / popular (спершу «Показувати на головній»), вибір у `?sort=`; дані беруться з `data-price`, `data-featured` картки.
 - Фото в товарі може бути: повна адреса Cloudinary (`https://res.cloudinary.com/…`), шлях `/images/products/…` або просто назва файлу (старі товари). Усі варіанти обробляє `imgSrc(img, w, h)` у `src/data/site.ts`.
 - Netlify (безкоштовний план) працює на кредитах: 300 на місяць, кожна публікація коштує 15. Коли кредити закінчуються, сайт зупиняється до наступного місяця. Групувати зміни: `[deploy]` у commit лише тоді, коли треба опублікувати, і лише з дозволу власниці. Збереження в адмінці сайт не публікує, для цього кнопка «Опублікувати сайт».
 - `npm run dev` показує фото з сайту оригіналами (Netlify CDN працює лише на опублікованому сайті), тому локально вони вантажаться повільно.

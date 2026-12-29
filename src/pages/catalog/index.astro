@@ -2,8 +2,11 @@
 import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import CategoryFilter from '../../components/CategoryFilter.astro';
+import SortBar from '../../components/SortBar.astro';
 import { getCollection } from 'astro:content';
-const products = await getCollection('products');
+import { byNewest } from '../../data/novelties';
+// «Спочатку нові» одразу при збірці; інші варіанти сортування перемикає SortBar у браузері
+const products = (await getCollection('products')).sort(byNewest);
 ---
 <Layout title="Каталог | 3D Полиця" description="Каталог виробів, надрукованих на 3D-принтері: іграшки, органайзери, декор, брелоки й клікери. Доставка Новою поштою та Укрпоштою по Україні.">
   <section class="container section">
@@ -13,7 +16,7 @@ const products = await getCollection('products');
     <CategoryFilter />
     {products.length === 0
       ? <p>Скоро тут з'являться товари.</p>
-      : <div class="products">{products.map((p) => <ProductCard product={p} />)}</div>}
+      : <><SortBar count={products.length} /><div class="products">{products.map((p) => <ProductCard product={p} />)}</div></>}
   </section>
 </Layout>
 <style>

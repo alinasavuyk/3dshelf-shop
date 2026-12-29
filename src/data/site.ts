@@ -25,6 +25,10 @@ export const SOCIALS = [
 ].filter(Boolean) as { icon: 'tg' | 'viber' | 'ig' | 'tt'; name: string; href: string; note: string }[];
 
 // Умови магазину: використовуються на сторінках «Доставка й оплата», «Повернення», FAQ і на сторінці товару
+// Новинки: значок «Новинка» мають лише NEW_MAX найновіших товарів і лише NEW_DAYS днів від дати додавання
+export const NEW_DAYS = 30;
+export const NEW_MAX = 8;
+
 export const TERMS = {
   shipInStock: '1–2 робочі дні',
   shipToOrder: '3–7 робочих днів',

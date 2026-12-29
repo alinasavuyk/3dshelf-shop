@@ -2,7 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import CategoryFilter from '../../components/CategoryFilter.astro';
+import SortBar from '../../components/SortBar.astro';
 import { getCollection } from 'astro:content';
+import { byNewest } from '../../data/novelties';
 import { CATEGORIES } from '../../data/site';
 
 export function getStaticPaths() {
@@ -11,7 +13,8 @@ export function getStaticPaths() {
 const { cat } = Astro.props;
 const all = await getCollection('products');
 // товари, у яких це головна або додаткова категорія
-const products = all.filter((p) => p.data.category === cat.slug || p.data.extraCategories.includes(cat.slug));
+// «Спочатку нові» одразу при збірці; інші варіанти сортування перемикає SortBar у браузері
+const products = all.filter((p) => p.data.category === cat.slug || p.data.extraCategories.includes(cat.slug)).sort(byNewest);
 ---
 <Layout title={`${cat.name} | 3D Полиця`} description={`${cat.name}, надруковані на 3D-принтері: ${cat.text.toLowerCase()}. Доставка Новою поштою та Укрпоштою по Україні.`}>
   <section class="container section">
@@ -21,7 +24,7 @@ const products = all.filter((p) => p.data.category === cat.slug || p.data.extraC
     <CategoryFilter active={cat.slug} />
     {products.length === 0
       ? <p>У цій категорії поки порожньо, скоро додамо. <a href="/catalog"><u>Подивитись увесь каталог</u></a></p>
-      : <div class="products">{products.map((p) => <ProductCard product={p} showCategory={false} />)}</div>}
+      : <><SortBar count={products.length} /><div class="products">{products.map((p) => <ProductCard product={p} showCategory={false} />)}</div></>}
   </section>
 </Layout>
 <style>

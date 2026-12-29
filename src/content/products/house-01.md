@@ -12,4 +12,5 @@ images:
   - https://res.cloudinary.com/te4ac0kn/image/upload/v1797009614/eu698breedonedma3rbo.jpg
 inStock: true
 featured: false
+added: 2026-12-07
 ---

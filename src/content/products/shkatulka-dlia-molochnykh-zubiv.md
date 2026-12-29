@@ -32,4 +32,5 @@ personalization:
   nameMax: 10
   date: true
   price: 50
+added: 2026-12-14
 ---

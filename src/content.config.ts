@@ -57,6 +57,12 @@ const products = defineCollection({
       images: z.preprocess((v) => v ?? [], z.array(z.string())),
       inStock: z.boolean().default(true),
       featured: z.boolean().default(false),
+      // Дата додавання (YYYY-MM-DD): адмінка ставить сьогоднішню сама. Для блоку «Новинки» і значка «Новинка».
+      // YAML читає дату без лапок як Date, тому приводимо до рядка.
+      added: z.preprocess(
+        (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v || undefined),
+        z.string().regex(/^\d{4}-\d{2}-\d{2}/).transform((s) => s.slice(0, 10)).optional(),
+      ),
       personalization,
     })
     .transform((d) => {

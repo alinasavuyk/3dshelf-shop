@@ -15,4 +15,5 @@ colors:
 images: []
 inStock: true
 featured: true
+added: 2026-12-02
 ---
